@@ -7,7 +7,7 @@ A study app for grades 9 to 12: a focus timer set in a 3D city, practice tests, 
 ## Layout
 
 - `public/index.html`: the whole app. No build step.
-- `db/`: database schema for accounts and study rooms (Supabase).
+- `db/`: database schema for accounts and study rooms (Supabase). The publishable key in the page is meant to be public; row level security protects the data.
 - `wrangler.jsonc`: tells Cloudflare to serve `public/`.
 
 ## Run it locally

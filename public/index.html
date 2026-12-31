@@ -137,6 +137,7 @@
   .flash.back { border-color: #7EE000; background: #172110; }
   .flash-t { font: 650 22px/1.35 var(--font-head); overflow-wrap: anywhere; }
   .rc { width: 100%; border-collapse: collapse; font-size: 15px; } .rc th, .rc td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #2C332C; } .rc thead th { color: #B4BDB5; font-weight: 600; } .rc tbody th { font-weight: 550; } .rc tbody tr:last-child > * { border-bottom: 0; }
+  @media (max-width: 640px) { .dtabs { flex-wrap: wrap; justify-content: center; border-radius: 18px !important; max-width: 100%; } }
   .tw-hubb { width: auto !important; padding: 0 14px; font: 650 14px var(--font-head); }
   .tw-area { margin: 10px 2px 0; font: 650 13px var(--font-head); color: #B4BDB5; }
   .tw-twist { display: block; color: #9BEA3C !important; }
@@ -2224,11 +2225,12 @@ const PAGES = {
   },
   account() {
     const p = S.plan, now = plan(), rows = v2() ? [['Grade', p.grade, ''], [p.grade >= 9 ? 'Courses' : 'Subjects', groups().map(g => g.name).join(', '), 'courses'], ['Focus', `${focusGroup().name}, ${topicById(p.focus.topic).name}`, 'focus'], ['Next test', p.noDate ? 'No date yet' : nice(p.exam, true), 'exam'], ['Study time', `${HOURS.find(h => h[0] === p.minutes)[1]} a day`, 'minutes'], ['When', WHEN[p.when][0], 'when'], ['Outside school', p.acts?.length ? p.acts.map(a => a.name).join(', ') : 'Nothing added', 'acts'], ...(groups().length > 1 ? [['How each course is going', groups().map(g => `${g.name}: ${{ strong: 'strong', ok: 'okay', weak: 'struggling' }[p.sort?.[g.id] || 'ok']}`).join(', '), 'sort']] : []), ['Level', TRACK[p.track][0], 'track']] : [['Grade', p.grade, ''], ['Exam date', nice(p.exam, true), ''], ['Subjects', p.subjects.map(subj).join(', '), ''], ['Study time', HOURS.find(h => h[0] === p.minutes)[1] + ' a day', '']];
-    return pageHead('Account & Plan', `You’re on ${now.name}. ${testsLeft()} of ${now.tests} notes tests left this month.`) + `<section id="plans" tabindex="-1" aria-label="Plans">${planCards(true)}<p class="mt-4 max-w-[70ch] text-[15px] text-mute">Nothing is on sale yet, so switching is free here and no card is asked for. Coins can’t be bought on any plan. Study rooms with friends come later.</p></section>
+    return pageHead('Account & Plan', `You’re on ${now.name}. ${testsLeft()} of ${now.tests} notes tests left this month.`) + `<section id="plans" tabindex="-1" aria-label="Plans">${planCards(true)}<p class="mt-4 max-w-[70ch] text-[15px] text-mute">Nothing is on sale yet, so switching is free here and no card is asked for. Coins can’t be bought on any plan.</p></section>
       <section class="card mt-10 p-6"><h2 class="h3 mb-3">Your setup</h2><dl class="divide-y divide-rule">${rows.map(([a, b, k]) => `<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2.5"><dt class="shrink-0 text-mute">${a}</dt><dd class="flex min-w-0 flex-1 items-center justify-end gap-4 text-right font-semibold max-sm:basis-full max-sm:justify-between max-sm:text-left"><span class="min-w-0">${esc(b)}</span>${k ? `<button class="btn btn-s btn-sm shrink-0" data-act="edit" data-id="${k}" aria-label="Change: ${a}">Change</button>` : ''}</dd></div>`).join('')}</dl>
       <button class="btn btn-s mt-6" data-act="start">Redo sign-up</button></section>
+      ${accountSection()}
       ${limitsSection()}
-      <section class="mt-10"><h2 class="h3">Your data</h2><p class="mb-4 mt-1 max-w-[60ch] text-mute">Rev saves everything in this browser only, including the text of your notes. Clearing your browser data clears it all.${S.reports.length ? ` You’ve reported ${plural(S.reports.length, 'question')}.` : ''}</p><button class="btn btn-s" data-act="erase">${confirmErase ? 'Tap again to erase everything' : 'Erase my plan and progress'}</button></section>`;
+      <section class="mt-10"><h2 class="h3">Your data</h2><p class="mb-4 mt-1 max-w-[60ch] text-mute">Rev saves your progress in this browser, including the text of your notes. If you make an account, the same is also saved online so it follows you, and deleting the account removes it. Without one, clearing your browser data clears it all.${S.reports.length ? ` You’ve reported ${plural(S.reports.length, 'question')}.` : ''}</p><button class="btn btn-s" data-act="erase">${confirmErase ? 'Tap again to erase everything' : 'Erase my plan and progress'}</button></section>`;
   },
 };
 
@@ -5448,7 +5450,7 @@ const ACT = {
   picktopics() { drawPicker(); },
   pickdone() { const fg = focusGroup(); if (fg.topics.every(t => pickSet.has(t.id))) { $('#pickErr').textContent = `Keep at least one unit in ${fg.name}. It’s your focus course.`; return; } S.plan.skip = [...pickSet]; planAhead(); if (location.hash === '#plan') route(); else location.hash = 'plan'; },
   city(b) { const id = typeof b === 'string' ? b : b?.dataset?.id, x = S.plan.sched?.find(x => x.key === id); if (x) loadJob(x); twPanel = ''; if (location.hash === '#town') route(); else location.hash = 'town'; if (twGame) queueMicrotask(() => { if (page === 'town') townPanel(); }); },
-  login() { if (S.plan) location.hash = 'town'; else $('#dlgLogin').showModal(); },
+  login() { if (S.plan) location.hash = 'town'; else openAuth('login'); },
   close: closeDialogs,
   menu() { toggleMenu($('#menu').hidden); },
   faq(b) {
@@ -5605,11 +5607,11 @@ function deckList() {
 }
 
 /* ---------- Dashboard tabs ---------- */
-const DTABS = [['today', 'Today'], ['goals', 'Goals'], ['report', 'Report card'], ['grade', 'Grade calculator']];
+const DTABS = [['today', 'Today'], ['goals', 'Goals'], ['report', 'Report card'], ['grade', 'Grade calculator'], ['rooms', 'Study rooms']];
 let dtab = 'today';
 const courseList = () => v2() ? groups().map(g => ({ id: g.id, name: g.name, now: readyScore(g.id) })) : [{ id: 'all', name: 'All subjects', now: readyScore() }];
 function dashTabs(todayHTML) {
-  return `<div class="seg dtabs mt-8 mb-2" role="tablist" aria-label="Dashboard">${DTABS.map(([k, l]) => `<button class="pill" role="tab" id="dt-${k}" aria-selected="${k === dtab}" aria-pressed="${k === dtab}" data-act="dtab" data-id="${k}">${l}</button>`).join('')}</div><div role="tabpanel" aria-labelledby="dt-${dtab}">${dtab === 'today' ? todayHTML : { goals: goalsTab, report: reportTab, grade: gradeTab }[dtab]()}</div>`;
+  return `<div class="seg dtabs mt-8 mb-2" role="tablist" aria-label="Dashboard">${DTABS.map(([k, l]) => `<button class="pill" role="tab" id="dt-${k}" aria-selected="${k === dtab}" aria-pressed="${k === dtab}" data-act="dtab" data-id="${k}">${l}</button>`).join('')}</div><div role="tabpanel" aria-labelledby="dt-${dtab}">${dtab === 'today' ? todayHTML : { rooms: () => `<section class="mt-6 max-w-[560px]"><h2 class="h3 mb-3">Study rooms</h2>${window.revRoomsHTML()}</section>`, goals: goalsTab, report: reportTab, grade: gradeTab }[dtab]()}</div>`;
 }
 function goalsTab() {
   const cs = courseList(), goals = S.goals || [];
@@ -5724,6 +5726,167 @@ function hubClick(d, b) {
   if (k === 'goevent') { openTown(''); twGame?.drive(placeById(eventNow().place)); }
   window.revRoomClick?.(k, d, b);
 }
+/* ---------- Accounts and study rooms (Supabase) ---------- */
+const SB_URL = 'https://lxvhpcnysgcidhkeuhbc.supabase.co', SB_KEY = 'sb_publishable_6MjDFlqdVI4iVehiT_B32w_-iw2jph4', LIVE = 'rev.studyrev.workers.dev';
+const AUTH_KEY = 'rev-auth';
+let ACC = null, online = null, roomRows = [], roomNote = '', authMode = 'signup', confirmGone = false, lastPush = 0;
+try { ACC = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
+const keepAcc = () => { try { ACC ? localStorage.setItem(AUTH_KEY, JSON.stringify(ACC)) : localStorage.removeItem(AUTH_KEY); } catch (e) {} };
+const hashOf = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = h * 33 ^ s.charCodeAt(i); return (h >>> 0).toString(36) + s.length; };
+
+async function sb(path, { method = 'GET', body, prefer, anon } = {}) {
+  if (!anon && ACC && Date.now() > ACC.until - 60000) await renew();
+  const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
+  if (!anon && ACC) headers.Authorization = 'Bearer ' + ACC.token;
+  if (prefer) headers.Prefer = prefer;
+  let res; try { res = await fetch(SB_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); } catch (e) { throw new Error('Can’t reach the account server. Check your connection.'); }
+  const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
+  if (!res.ok) throw Object.assign(new Error(data?.msg || data?.message || data?.error_description || 'Something went wrong. Try again.'), { status: res.status });
+  return data;
+}
+const session = d => ({ token: d.access_token, refresh: d.refresh_token, until: Date.now() + (d.expires_in || 3600) * 1000, id: d.user.id, email: d.user.email, name: d.user.user_metadata?.name || ACC?.name || d.user.email.split('@')[0], stamp: ACC?.id === d.user.id ? ACC.stamp : null, hash: ACC?.id === d.user.id ? ACC.hash : null });
+async function renew() {
+  try { ACC = session(await sb('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: ACC.refresh }, anon: true })); keepAcc(); }
+  catch (e) { if (e.status >= 400 && e.status < 500) { ACC = null; keepAcc(); } throw e; }
+}
+/* The preview inside Claude can't reach other hosts, so accounts only work on the live site */
+async function reachable() {
+  if (online === true) return true;
+  try { await sb('/auth/v1/health', { anon: true }); online = true; } catch (e) { online = false; }
+  return online;
+}
+
+/* ----- Save sync ----- */
+const planText = () => JSON.stringify(S);
+async function remoteSave() { return (await sb(`/rest/v1/rev_saves?select=data,updated_at&user_id=eq.${ACC.id}`))[0] || null; }
+async function pushSave() {
+  if (!ACC || trial) return;
+  const text = planText(), hash = hashOf(text); if (hash === ACC.hash) return;
+  const stamp = new Date().toISOString(), body = { data: JSON.parse(text), updated_at: stamp };
+  if (ACC.stamp) { const rows = await sb(`/rest/v1/rev_saves?user_id=eq.${ACC.id}&updated_at=eq.${encodeURIComponent(ACC.stamp)}`, { method: 'PATCH', body, prefer: 'return=representation' }); if (!rows.length) return settle(); ACC.stamp = rows[0].updated_at; }
+  else { const rows = await sb('/rest/v1/rev_saves', { method: 'POST', body: { user_id: ACC.id, ...body }, prefer: 'resolution=merge-duplicates,return=representation' }); ACC.stamp = rows[0].updated_at; }
+  ACC.hash = hash; lastPush = Date.now(); keepAcc();
+}
+function takeRemote(r) { localStorage.setItem(KEY, JSON.stringify(r.data)); ACC.stamp = r.updated_at; ACC.hash = hashOf(JSON.stringify({ ...FRESH(), ...r.data })); keepAcc(); location.reload(); }
+function keepLocal(r) { ACC.stamp = r.updated_at; ACC.hash = null; keepAcc(); return pushSave(); }
+/* Both the account and this device have progress: take whichever changed, or ask */
+async function settle() {
+  const r = await remoteSave(); if (!r) { ACC.stamp = null; return pushSave(); }
+  const mine = hashOf(planText());
+  if (r.updated_at === ACC.stamp) return pushSave();
+  if (!S.plan || mine === ACC.hash) return takeRemote(r);
+  if (!r.data?.plan) return keepLocal(r);
+  accountDialog(`<h2 class="h3">Which progress should Rev keep?</h2><p class="mt-3 text-mute">Your account and this device are different. The one you don’t pick is replaced.</p><div class="mt-6 grid gap-3"><button class="btn btn-p" data-acc="useremote">Use my account’s (saved ${esc(new Date(r.updated_at).toLocaleString())})</button><button class="btn btn-s" data-acc="uselocal">Use this device’s</button></div>`);
+  accountDialog.remote = r;
+}
+async function signedIn() {
+  const have = await sb(`/rest/v1/rev_profiles?select=name&id=eq.${ACC.id}`);
+  if (have.length) ACC.name = have[0].name; else await sb('/rest/v1/rev_profiles', { method: 'POST', body: { id: ACC.id, name: (ACC.name || 'Student').slice(0, 24) } });
+  keepAcc(); closeDialogs(); await settle(); await loadRooms(); redraw();
+}
+
+/* ----- Sign up, log in, log out ----- */
+function accountDialog(html) { const d = $('#dlgLogin'); d.firstElementChild.innerHTML = html; if (!d.open) d.showModal(); }
+function authForm(msg = '') {
+  const up = authMode === 'signup';
+  accountDialog(`<h2 id="loginT" class="h3 !text-[26px]">${up ? 'Create your Rev account' : 'Log in to Rev'}</h2><p class="mt-2 text-mute">${up ? 'Keeps your progress on any device and opens study rooms with friends.' : 'Your progress comes with you.'}</p>
+    <form class="mt-5 grid gap-3" data-auth>${up ? '<label class="text-[14px]">First name or nickname<input class="tw-sel mt-1" name="name" maxlength="24" required autocomplete="nickname"></label>' : ''}<label class="text-[14px]">Email<input class="tw-sel mt-1" name="email" type="email" required autocomplete="email"></label><label class="text-[14px]">Password<input class="tw-sel mt-1" name="password" type="password" minlength="8" required autocomplete="${up ? 'new-password' : 'current-password'}"></label>
+    ${up ? '<label class="flex items-start gap-2 text-[14px]"><input type="checkbox" name="age" required class="mt-1"><span>I’m 13 or older. My progress, including the text of my notes, is saved online to my account.</span></label>' : ''}
+    <p class="text-[14px] text-[#FF8A70]" role="alert">${esc(msg)}</p><button class="btn btn-p">${up ? 'Create account' : 'Log in'}</button></form>
+    <div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-s btn-sm" data-acc="flip">${up ? 'I have an account' : 'Create an account'}</button>${S.plan ? '' : '<button class="btn btn-s btn-sm" data-act="start">Start without one</button>'}<button class="btn btn-s btn-sm" data-act="close">Close</button></div>`);
+}
+async function openAuth(mode) {
+  authMode = mode || (S.plan ? 'signup' : 'login');
+  accountDialog('<p class="text-mute">Checking the account server…</p>');
+  if (await reachable()) return authForm();
+  accountDialog(`<h2 class="h3">Accounts work on the live site</h2><p class="mt-3 text-mute">This preview can’t reach the account server. Open <b>${LIVE}</b> to sign up or log in. Your progress here stays in this browser.</p><div class="mt-6 flex flex-wrap gap-3">${S.plan ? '' : '<button class="btn btn-p" data-act="start">Get started</button>'}<button class="btn btn-s" data-act="close">Close</button></div>`);
+}
+document.addEventListener('submit', async e => {
+  const form = e.target.closest('[data-auth]'); if (!form) return; e.preventDefault();
+  const v = Object.fromEntries(new FormData(form)), btn = form.querySelector('button'); btn.disabled = true;
+  try {
+    const up = authMode === 'signup';
+    const d = await sb(up ? `/auth/v1/signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}` : '/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: up ? { email: v.email, password: v.password, data: { name: v.name.trim().slice(0, 24) } } : { email: v.email, password: v.password } });
+    if (!d.access_token) return accountDialog(`<h2 class="h3">Check your email</h2><p class="mt-3 text-mute">Open the link we sent to ${esc(v.email)}, then log in.</p><div class="mt-6"><button class="btn btn-s" data-act="close">Close</button></div>`);
+    ACC = session(d); keepAcc(); await signedIn();
+  } catch (err) { btn.disabled = false; form.querySelector('[role=alert]').textContent = err.message; }
+});
+async function logOut() {
+  try { await pushSave(); } catch (e) { roomNote = 'Couldn’t save to your account, so you’re still logged in. Try again when you’re online.'; return redraw(); }
+  try { await sb('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
+  ACC = null; keepAcc(); localStorage.removeItem(KEY); location.hash = ''; location.reload();
+}
+
+/* ----- Study rooms ----- */
+async function loadRooms() {
+  if (!ACC) return (roomRows = []);
+  roomRows = await sb('/rest/v1/rev_members?select=room_id,user_id,place,focus_until,seen_at,rev_profiles(name),rev_rooms(code,name)');
+}
+const here = m => Date.now() - Date.parse(m.seen_at) < 70000;
+const studying = m => here(m) && m.focus_until && Date.parse(m.focus_until) > Date.now();
+window.revFriendsStudying = () => new Set(roomRows.filter(m => m.user_id !== ACC?.id && studying(m)).map(m => m.user_id)).size;
+function roomsInner() {
+  if (online === false) return `<p class="text-[14px] text-mute">Study rooms work on the live site, ${LIVE}.</p>`;
+  if (!ACC) return '<p class="text-[14px] text-mute">Invite up to five friends to a private room and see who’s studying.</p><button class="btn btn-p btn-sm mt-2" data-acc="signup">Create an account</button> <button class="btn btn-s btn-sm mt-2" data-acc="login">Log in</button>';
+  const rooms = new Map(); roomRows.forEach(m => { if (!rooms.has(m.room_id)) rooms.set(m.room_id, { ...m.rev_rooms, people: [] }); rooms.get(m.room_id).people.push(m); });
+  const person = m => { const p = placeById(m.place), me = m.user_id === ACC.id; return `<li class="flex items-center justify-between gap-3"><span><b>${esc(m.rev_profiles?.name || 'Student')}${me ? ' (you)' : ''}</b><span class="block text-[13px] text-mute">${studying(m) ? `Studying${p ? ' at ' + p.name : ''} until ${new Date(m.focus_until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : here(m) ? (p ? 'At ' + p.name : 'In Rev') : 'Away'}</span></span>${!me && p && here(m) ? `<button class="btn btn-s btn-sm" data-acc="goto" data-v="${p.id}">Go there</button>` : ''}</li>`; };
+  return [...rooms].map(([id, r]) => `<div class="tw-card mb-2"><p class="font-semibold">${esc(r.name)}</p><p class="text-[13px] text-mute">Invite code <b class="select-all text-leaf">${esc(r.code)}</b></p><ul class="mt-2 grid gap-2">${r.people.map(person).join('')}</ul><button class="btn btn-s btn-sm mt-3" data-acc="leave" data-v="${id}">Leave room</button></div>`).join('')
+    + `<form class="mt-2 flex gap-2" data-room="create"><input class="tw-sel" name="v" maxlength="40" required placeholder="New room name" aria-label="New room name"><button class="btn btn-p btn-sm">Create</button></form><form class="mt-2 flex gap-2" data-room="join"><input class="tw-sel" name="v" maxlength="8" required placeholder="Invite code" aria-label="Invite code"><button class="btn btn-s btn-sm">Join</button></form><p class="mt-2 text-[14px] text-[#FF8A70]" role="alert">${esc(roomNote)}</p>`;
+}
+window.revRoomsHTML = () => `<div data-rooms>${roomsInner()}</div>`;
+function paintRooms() { document.querySelectorAll('[data-rooms]').forEach(el => { if (!el.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') el.innerHTML = roomsInner(); }); }
+document.addEventListener('submit', async e => {
+  const form = e.target.closest('[data-room]'); if (!form) return; e.preventDefault();
+  const v = form.elements.v.value, join = form.dataset.room === 'join';
+  try { roomNote = ''; await sb(`/rest/v1/rpc/${join ? 'rev_join_room' : 'rev_create_room'}`, { method: 'POST', body: join ? { invite: v } : { room_name: v } }); document.activeElement?.blur(); await loadRooms(); await beat(); }
+  catch (err) { roomNote = err.message[0].toUpperCase() + err.message.slice(1) + '.'; document.activeElement?.blur(); }
+  paintRooms();
+});
+async function accClick(k, b) {
+  if (k === 'signup' || k === 'login') return openAuth(k);
+  if (k === 'flip') { authMode = authMode === 'signup' ? 'login' : 'signup'; return authForm(); }
+  if (k === 'useremote') return takeRemote(accountDialog.remote);
+  if (k === 'uselocal') { closeDialogs(); return keepLocal(accountDialog.remote); }
+  if (k === 'logout') return logOut();
+  if (k === 'delete') { if (!confirmGone) { confirmGone = true; return redraw(); } confirmGone = false; try { await sb('/rest/v1/rpc/rev_delete_me', { method: 'POST', body: {} }); ACC = null; keepAcc(); roomRows = []; roomNote = ''; } catch (e) { roomNote = e.message; } return redraw(); }
+  if (k === 'leave') { try { await sb(`/rest/v1/rev_members?room_id=eq.${b.dataset.v}&user_id=eq.${ACC.id}`, { method: 'DELETE' }); await loadRooms(); } catch (e) { roomNote = e.message; } return paintRooms(); }
+  if (k === 'goto') { const p = placeById(b.dataset.v); if (!p) return; const go = () => twGame?.drive(p); if (location.hash !== '#town') location.hash = 'town'; openTown(''); setTimeout(go, twGame ? 0 : 2500); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) accClick(b.dataset.acc, b); });
+window.revRoomClick = () => {};
+
+function accountSection() {
+  const body = online === false ? `<p class="max-w-[60ch] text-mute">Accounts work on the live site, ${LIVE}. In this preview your progress stays in this browser.</p>`
+    : ACC ? `<p class="max-w-[60ch] text-mute">Logged in as <b>${esc(ACC.name)}</b> (${esc(ACC.email)}). Progress saves to your account. Logging out saves, then clears this browser.</p><div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-s" data-acc="logout">Log out</button><button class="btn btn-s" data-acc="delete">${confirmGone ? 'Tap again to delete your account' : 'Delete account'}</button></div>`
+    : '<p class="max-w-[60ch] text-mute">Without an account your progress lives only in this browser.</p><div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-p" data-acc="signup">Create an account</button><button class="btn btn-s" data-acc="login">Log in</button></div>';
+  return `<section class="card mt-10 p-6"><h2 class="h3 mb-2">Account</h2>${body}${roomNote ? `<p class="mt-3 text-[#FF8A70]" role="alert">${esc(roomNote)}</p>` : ''}</section>`;
+}
+
+/* Tell friends where you are, and keep the account up to date */
+async function beat() {
+  if (!ACC || document.hidden || trial) return;
+  if (roomRows.length) {
+    const f = S.focus || {}, r = f.run, on = r?.phase === 'focus' && r.ends > Date.now();
+    await sb(`/rest/v1/rev_members?user_id=eq.${ACC.id}`, { method: 'PATCH', body: { place: (on && f.seat) || twGame?.state().place?.id || '', focus_until: on ? new Date(r.ends).toISOString() : null, seen_at: new Date().toISOString() } });
+  }
+  await loadRooms(); paintRooms();
+}
+setInterval(() => { beat().catch(() => {}); }, 25000);
+setInterval(() => { if (ACC && !document.hidden) pushSave().catch(() => {}); }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden && ACC) pushSave().catch(() => {}); });
+/* Start-up: finish an email-confirmation link, then catch up with the account */
+setTimeout(async () => {
+  try {
+    if (location.hash.startsWith('#access_token=')) {
+      const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
+      ACC = { token: q.get('access_token'), until: Date.now() + 3e6 }; const user = await sb('/auth/v1/user');
+      ACC = session({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in'), user }); keepAcc(); return signedIn();
+    }
+    if (!(await reachable())) return;
+    if (ACC) { await settle(); await loadRooms(); await beat(); }
+  } catch (e) { /* offline or signed out: carry on with this browser's save */ }
+  if (['#account', '#dashboard'].includes(location.hash)) redraw();
+}, 300);
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b); });
 function toggleMenu(open) { $('#menu').hidden = !open; $('#menuBtn').setAttribute('aria-expanded', open); }
 $('#menu').addEventListener('click', () => toggleMenu(false));
