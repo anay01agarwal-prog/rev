@@ -153,6 +153,7 @@
   .tw-window b { position: absolute; left: 62px; top: 92px; font-size: 54px; color: #fff; }
   @keyframes cloudby { from { transform: translateX(200px); } to { transform: translateX(-190px); } }
   @media (prefers-reduced-motion: reduce) { .tw-window i { animation: none; left: 30px; } }
+  .tw-said { padding: 1px 8px; border-radius: 99px; background: #7EE000; color: #0A0D0A; font-size: 12.5px; font-weight: 650; }
   .tools { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
   .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 58px; padding: 8px 2px; border-radius: 13px; background: #1A1F1A; color: #C9D1CA; font: 550 13px/1 var(--font-head); letter-spacing: -.01em; transition: background-color .15s, color .15s; }
   .tool:hover:not(:disabled) { background: #242A24; color: #F4F7F1; }
@@ -5678,11 +5679,12 @@ function hubHTML() {
   const opt = (list, cur) => list.map(v => `<option value="${v}" ${v === (cur || 'auto') ? 'selected' : ''}>${v === 'auto' ? 'Automatic' : v[0].toUpperCase() + v.slice(1)}</option>`).join('');
   return (busy ? '<p class="mt-3 text-[15px] text-leaf">You’re locked in. Travel opens when the round ends.</p>' : '')
     + sec('Today in the city', `<div class="tw-card"><p class="font-semibold">${e.name}</p><p class="text-[14px] text-mute">A focus round at ${placeById(e.place).name} earns 10 extra coins today.</p><button class="btn btn-p btn-sm mt-2" data-hub="goevent" ${dis}>Take me there</button></div>`)
+    + sec('Study rooms', window.revRoomsHTML ? window.revRoomsHTML() : '')
     + sec('Get around', `<div class="grid grid-cols-2 gap-2">${Object.entries(RIDES).map(([k, r]) => `<button class="tw-o" data-hub="ride" data-v="${k}" aria-pressed="${k === ride}" ${dis}>${r.name}</button>`).join('')}</div><p class="mt-1.5 text-[13px] text-mute">Boats leave from the Marina. Dock to come ashore.</p>`)
     + sec('Metro', `<div class="grid grid-cols-2 gap-2">${METRO.map(([name], i) => `<button class="tw-o" data-hub="metro" data-v="${i}" ${dis}>${name}</button>`).join('')}</div>`)
     + sec('Flights from Rev Intl', `<div class="grid gap-2">${Object.entries(CITIES).filter(([k]) => k !== cityId).map(([k, c]) => `<div class="tw-card"><p class="font-semibold">${c.name}</p><p class="text-[14px] text-mute">${c.tag}</p><div class="mt-2 flex flex-wrap gap-2"><button class="btn btn-p btn-sm" data-hub="fly" data-v="${k}" ${dis}>Fly now</button><button class="btn btn-s btn-sm" data-hub="flystudy" data-v="${k}" ${dis}>Study on the flight</button></div></div>`).join('')}</div>`)
     + sec('Weather and season', `<div class="grid grid-cols-2 gap-2"><label class="text-[13px] text-mute">Season<select class="tw-sel mt-1" data-clim="season">${opt(SEASONS, f.season)}</select></label><label class="text-[13px] text-mute">Weather<select class="tw-sel mt-1" data-clim="weather">${opt(WEATHERS, f.weather)}</select></label></div><p class="mt-1.5 text-[13px] text-mute">Now: ${now.weather} in ${now.season}.</p>`)
-    + sec('Study rooms with friends', window.revRoomsHTML ? window.revRoomsHTML() : '');
+    ;
 }
 document.addEventListener('change', e => { const s = e.target.closest('[data-clim]'); if (!s) return; F()[s.dataset.clim] = s.value; save(); twGame?.weather(); openTown('hub'); });
 
@@ -5782,7 +5784,7 @@ async function settle() {
 async function signedIn() {
   const have = await sb(`/rest/v1/rev_profiles?select=name&id=eq.${ACC.id}`);
   if (have.length) ACC.name = have[0].name; else await sb('/rest/v1/rev_profiles', { method: 'POST', body: { id: ACC.id, name: (ACC.name || 'Student').slice(0, 24) } });
-  keepAcc(); closeDialogs(); await settle(); await loadRooms(); redraw();
+  keepAcc(); closeDialogs(); await settle(); await loadRooms().catch(() => {}); await loadPublic().catch(() => {}); redraw();
 }
 
 /* ----- Sign up, log in, log out ----- */
@@ -5813,6 +5815,7 @@ document.addEventListener('submit', async e => {
 });
 async function logOut() {
   try { await pushSave(); } catch (e) { roomNote = 'Couldn’t save to your account, so you’re still logged in. Try again when you’re online.'; return redraw(); }
+  if (pubAt) { try { await sb('/rest/v1/rpc/rev_public_leave', { method: 'POST', body: {} }); } catch (e) {} pubAt = null; }
   try { await sb('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
   ACC = null; keepAcc(); localStorage.removeItem(KEY); location.hash = ''; location.reload();
 }
@@ -5820,21 +5823,60 @@ async function logOut() {
 /* ----- Study rooms ----- */
 async function loadRooms() {
   if (!ACC) return (roomRows = []);
-  roomRows = await sb('/rest/v1/rev_members?select=room_id,user_id,place,focus_until,seen_at,rev_profiles(name),rev_rooms(code,name)');
+  roomRows = await sb('/rest/v1/rev_members?select=room_id,user_id,place,focus_until,seen_at,rev_profiles(name),rev_rooms(code,name,round_ends)');
 }
 const here = m => Date.now() - Date.parse(m.seen_at) < 70000;
 const studying = m => here(m) && m.focus_until && Date.parse(m.focus_until) > Date.now();
 window.revFriendsStudying = () => new Set(roomRows.filter(m => m.user_id !== ACC?.id && studying(m)).map(m => m.user_id)).size;
+/* ----- Public rooms: one at every study spot, all on the same clock (25 on, 5 off, from :00 and :30) ----- */
+const EMOTES = { hey: 'Hey', locked: 'Locked in', nice: 'Nice work', luck: 'Good luck', break: 'Break time' };
+let pubAt = null, pubRows = [], pubCounts = {}, pubNote = '', lastPhase = '';
+const cycle = (t = Date.now()) => { const s = Math.floor(t / 1800000) * 1800000; return t < s + 1500000 ? { phase: 'focus', end: s + 1500000 } : { phase: 'break', end: s + 1800000 }; };
+const mmss = end => clock(Math.max(0, Math.round((end - Date.now()) / 1000)));
+const tickTag = end => `<b class="tabular-nums" data-until="${end}">${mmss(end)}</b>`;
+async function loadPublic() {
+  if (!ACC) return;
+  const [counts, rows] = await Promise.all([sb('/rest/v1/rpc/rev_public_counts', { method: 'POST', body: {} }), pubAt ? sb('/rest/v1/rpc/rev_public_room', { method: 'POST', body: { spot: pubAt } }) : []]);
+  pubCounts = Object.fromEntries(counts.map(c => [c.place, c.people])); pubRows = rows;
+}
+const myFocus = spot => { const f = S.focus || {}, r = f.run; return r?.phase === 'focus' && r.ends > Date.now() && (!spot || f.seat === spot) ? new Date(r.ends).toISOString() : null; };
+const pubBeat = mood => sb('/rest/v1/rpc/rev_public_beat', { method: 'POST', body: { spot: pubAt, until: myFocus(pubAt), mood: mood || null } });
+function publicInner() {
+  if (pubAt) {
+    const p = placeById(pubAt), c = cycle(), left = (c.end - Date.now()) / 1000, mine = myFocus(pubAt);
+    return `<div class="tw-card"><p class="font-semibold">${p.name}, public room</p><p class="mt-1 text-[15px]">${c.phase === 'focus' ? 'Focus' : 'Break'} ${tickTag(c.end)}</p><div class="mt-2 flex flex-wrap gap-2">${mine ? '<span class="text-[14px] text-leaf">You’re locked in with this room.</span>' : `<button class="btn btn-p btn-sm" data-acc="publock" ${c.phase === 'focus' && left >= 120 ? '' : 'disabled'}>${c.phase === 'focus' && left >= 120 ? 'Lock in with the room' : 'Next round starts soon'}</button>`}<button class="btn btn-s btn-sm" data-acc="publeave">Leave</button></div>
+      <ul class="mt-3 grid gap-2">${pubRows.map(m => `<li><b>${esc(m.nickname)}${m.me ? ' (you)' : ''}</b> <span class="text-[13px] text-mute">${m.focus_until && Date.parse(m.focus_until) > Date.now() ? 'Studying' : 'Here'}</span>${EMOTES[m.emote] ? ` <span class="tw-said">${EMOTES[m.emote]}</span>` : ''}</li>`).join('')}</ul>
+      <div class="mt-3 flex flex-wrap gap-1.5" aria-label="Say something">${Object.entries(EMOTES).map(([k, l]) => `<button class="btn btn-s btn-sm" data-acc="emote" data-v="${k}">${l}</button>`).join('')}</div>
+      <p class="mt-3 text-[13px] text-mute">Others see a made-up nickname that changes daily. There’s no typing here.</p></div>`;
+  }
+  const c = cycle(), spots = [...PLACES].sort((a, b) => (pubCounts[b.id] || 0) - (pubCounts[a.id] || 0));
+  return `<p class="mb-2 text-[14px] text-mute">${c.phase === 'focus' ? 'This round ends in' : 'Next round starts in'} ${tickTag(c.end)}</p><div class="grid gap-1.5 max-h-[320px] overflow-y-auto">${spots.map(p => `<button class="tw-fit justify-between" data-acc="pubjoin" data-v="${p.id}"><span><b>${p.name}</b><small>${p.area}</small></span><small>${pubCounts[p.id] ? `${pubCounts[p.id]} here` : 'Empty'}</small></button>`).join('')}</div>`;
+}
+/* Start a round that finishes when everyone else's does */
+async function lockIn(spot, end) {
+  const secs = Math.round((end - Date.now()) / 1000);
+  if (trial || secs < 120) return;
+  if (locked()) return twUi?.say('You’re already locked in.', '', 2400);
+  if (twGame?.chase()) return twUi.say('Finish the chase first.', '', 2400);
+  if (location.hash !== '#town') location.hash = 'town';
+  for (let i = 0; !twGame && i < 100; i++) await new Promise(r => setTimeout(r, 200));
+  if (!twGame) return;
+  const p = placeById(spot) || twGame.state().place || placeById('library'), f = F();
+  openTown(''); if (twGame.state().mode === 'sit') twGame.stand();
+  if (f.run?.phase === 'focus') bank(f.run.total - leftNow());
+  f.run = { phase: 'focus', total: secs, left: secs, ends: end }; f.seat = p.id; save(); twGame.takeSeat(p); drawTimer();
+  beat().catch(() => {});
+}
 function roomsInner() {
   if (online === false) return `<p class="text-[14px] text-mute">Study rooms work on the live site, ${LIVE}.</p>`;
-  if (!ACC) return '<p class="text-[14px] text-mute">Invite up to five friends to a private room and see who’s studying.</p><button class="btn btn-p btn-sm mt-2" data-acc="signup">Create an account</button> <button class="btn btn-s btn-sm mt-2" data-acc="login">Log in</button>';
+  if (!ACC) return '<p class="text-[14px] text-mute">Study with friends in a private room, or join a public room at any spot in the city.</p><button class="btn btn-p btn-sm mt-2" data-acc="signup">Create an account</button> <button class="btn btn-s btn-sm mt-2" data-acc="login">Log in</button>';
   const rooms = new Map(); roomRows.forEach(m => { if (!rooms.has(m.room_id)) rooms.set(m.room_id, { ...m.rev_rooms, people: [] }); rooms.get(m.room_id).people.push(m); });
   const person = m => { const p = placeById(m.place), me = m.user_id === ACC.id; return `<li class="flex items-center justify-between gap-3"><span><b>${esc(m.rev_profiles?.name || 'Student')}${me ? ' (you)' : ''}</b><span class="block text-[13px] text-mute">${studying(m) ? `Studying${p ? ' at ' + p.name : ''} until ${new Date(m.focus_until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : here(m) ? (p ? 'At ' + p.name : 'In Rev') : 'Away'}</span></span>${!me && p && here(m) ? `<button class="btn btn-s btn-sm" data-acc="goto" data-v="${p.id}">Go there</button>` : ''}</li>`; };
-  return [...rooms].map(([id, r]) => `<div class="tw-card mb-2"><p class="font-semibold">${esc(r.name)}</p><p class="text-[13px] text-mute">Invite code <b class="select-all text-leaf">${esc(r.code)}</b></p><ul class="mt-2 grid gap-2">${r.people.map(person).join('')}</ul><button class="btn btn-s btn-sm mt-3" data-acc="leave" data-v="${id}">Leave room</button></div>`).join('')
-    + `<form class="mt-2 flex gap-2" data-room="create"><input class="tw-sel" name="v" maxlength="40" required placeholder="New room name" aria-label="New room name"><button class="btn btn-p btn-sm">Create</button></form><form class="mt-2 flex gap-2" data-room="join"><input class="tw-sel" name="v" maxlength="8" required placeholder="Invite code" aria-label="Invite code"><button class="btn btn-s btn-sm">Join</button></form><p class="mt-2 text-[14px] text-[#FF8A70]" role="alert">${esc(roomNote)}</p>`;
+  return '<h4 class="mb-2 text-[14px] font-semibold">Private rooms, by invite</h4>' + [...rooms].map(([id, r]) => `<div class="tw-card mb-2"><p class="font-semibold">${esc(r.name)}</p><p class="text-[13px] text-mute">Invite code <b class="select-all text-leaf">${esc(r.code)}</b></p>${Date.parse(r.round_ends) > Date.now() ? `<div class="mt-2 flex items-center gap-3"><span>Shared round ${tickTag(Date.parse(r.round_ends))}</span><button class="btn btn-p btn-sm" data-acc="privlock" data-v="${Date.parse(r.round_ends)}">Lock in</button></div>` : `<div class="mt-2 flex flex-wrap items-center gap-2"><span class="text-[13px] text-mute">Start a shared round</span>${[15, 25, 50].map(n => `<button class="btn btn-s btn-sm" data-acc="round" data-v="${id}" data-n="${n}">${n} min</button>`).join('')}</div>`}<ul class="mt-3 grid gap-2">${r.people.map(person).join('')}</ul><button class="btn btn-s btn-sm mt-3" data-acc="leave" data-v="${id}">Leave room</button></div>`).join('')
+    + `<form class="mt-2 flex gap-2" data-room="create"><input class="tw-sel" name="v" maxlength="40" required placeholder="New room name" aria-label="New room name"><button class="btn btn-p btn-sm">Create</button></form><form class="mt-2 flex gap-2" data-room="join"><input class="tw-sel" name="v" maxlength="8" required placeholder="Invite code" aria-label="Invite code"><button class="btn btn-s btn-sm">Join</button></form><p class="mt-2 text-[14px] text-[#FF8A70]" role="alert">${esc(roomNote)}</p><h4 class="mb-2 mt-4 text-[14px] font-semibold">Public rooms around the city</h4>${publicInner()}<p class="text-[14px] text-[#FF8A70]" role="alert">${esc(pubNote)}</p>`;
 }
 window.revRoomsHTML = () => `<div data-rooms>${roomsInner()}</div>`;
-function paintRooms() { document.querySelectorAll('[data-rooms]').forEach(el => { if (!el.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT') el.innerHTML = roomsInner(); }); }
+function paintRooms() { document.querySelectorAll('[data-rooms]').forEach(el => { if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; const html = roomsInner(), sig = html.replace(/(data-until="\d+">)[\d:]+/g, '$1'); if (el._sig !== sig) { el._sig = sig; el.innerHTML = html; } }); }
 document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-room]'); if (!form) return; e.preventDefault();
   const v = form.elements.v.value, join = form.dataset.room === 'join';
@@ -5850,6 +5892,18 @@ async function accClick(k, b) {
   if (k === 'logout') return logOut();
   if (k === 'delete') { if (!confirmGone) { confirmGone = true; return redraw(); } confirmGone = false; try { await sb('/rest/v1/rpc/rev_delete_me', { method: 'POST', body: {} }); ACC = null; keepAcc(); roomRows = []; roomNote = ''; } catch (e) { roomNote = e.message; } return redraw(); }
   if (k === 'leave') { try { await sb(`/rest/v1/rev_members?room_id=eq.${b.dataset.v}&user_id=eq.${ACC.id}`, { method: 'DELETE' }); await loadRooms(); } catch (e) { roomNote = e.message; } return paintRooms(); }
+  if (k === 'privlock') return lockIn(null, +b.dataset.v);
+  if (k === 'publock') return lockIn(pubAt, cycle().end);
+  if (['round', 'pubjoin', 'publeave', 'emote'].includes(k)) {
+    try {
+      pubNote = ''; roomNote = '';
+      if (k === 'round') { await sb('/rest/v1/rpc/rev_start_round', { method: 'POST', body: { room: b.dataset.v, minutes: +b.dataset.n } }); await loadRooms(); }
+      if (k === 'pubjoin') { pubAt = b.dataset.v; pubRows = []; await pubBeat(); await loadPublic(); }
+      if (k === 'publeave') { pubAt = null; await sb('/rest/v1/rpc/rev_public_leave', { method: 'POST', body: {} }); await loadPublic(); }
+      if (k === 'emote') { await pubBeat(b.dataset.v); await loadPublic(); }
+    } catch (e) { pubNote = e.message; }
+    return paintRooms();
+  }
   if (k === 'goto') { const p = placeById(b.dataset.v); if (!p) return; const go = () => twGame?.drive(p); if (location.hash !== '#town') location.hash = 'town'; openTown(''); setTimeout(go, twGame ? 0 : 2500); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) accClick(b.dataset.acc, b); });
@@ -5864,14 +5918,20 @@ function accountSection() {
 
 /* Tell friends where you are, and keep the account up to date */
 async function beat() {
-  if (!ACC || document.hidden || trial) return;
+  if (!ACC || trial || (document.hidden && !myFocus())) return;
+  if (pubAt) await pubBeat();
   if (roomRows.length) {
     const f = S.focus || {}, r = f.run, on = r?.phase === 'focus' && r.ends > Date.now();
     await sb(`/rest/v1/rev_members?user_id=eq.${ACC.id}`, { method: 'PATCH', body: { place: (on && f.seat) || twGame?.state().place?.id || '', focus_until: on ? new Date(r.ends).toISOString() : null, seen_at: new Date().toISOString() } });
   }
-  await loadRooms(); paintRooms();
+  await loadRooms(); await loadPublic(); paintRooms();
 }
 setInterval(() => { beat().catch(() => {}); }, 25000);
+setInterval(() => { if (pubAt && !document.hidden) loadPublic().then(paintRooms).catch(() => {}); }, 8000);
+setInterval(() => {
+  document.querySelectorAll('[data-until]').forEach(el => { el.textContent = mmss(+el.dataset.until); });
+  const phase = cycle().phase; if (phase !== lastPhase) { lastPhase = phase; paintRooms(); }
+}, 1000);
 setInterval(() => { if (ACC && !document.hidden) pushSave().catch(() => {}); }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.hidden && ACC) pushSave().catch(() => {}); });
 /* Start-up: finish an email-confirmation link, then catch up with the account */
@@ -5883,7 +5943,7 @@ setTimeout(async () => {
       ACC = session({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in'), user }); keepAcc(); return signedIn();
     }
     if (!(await reachable())) return;
-    if (ACC) { await settle(); await loadRooms(); await beat(); }
+    if (ACC) { await settle(); await loadRooms(); await loadPublic(); await beat(); paintRooms(); }
   } catch (e) { /* offline or signed out: carry on with this browser's save */ }
   if (['#account', '#dashboard'].includes(location.hash)) redraw();
 }, 300);
