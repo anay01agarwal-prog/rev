@@ -147,12 +147,28 @@
   .tw-trip { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: center; padding: 20px; background: rgba(6,9,8,.72); text-align: center; }
   .tw-trip.sky { background: linear-gradient(#0E1A2E, #06090A); }
   .tw-ride { max-width: 420px; padding: 22px; border-radius: 22px; background: #121512; border: 1px solid #2C332C; }
-  .tw-window { position: relative; width: 190px; height: 250px; overflow: hidden; border-radius: 95px; border: 12px solid #D5DCD6; background: linear-gradient(#2A62B8, #9FD0F2 70%, #FFD9B0); }
-  .tw-window i { position: absolute; width: 120px; height: 34px; border-radius: 40px; background: rgba(255,255,255,.85); animation: cloudby 5s linear infinite; }
-  .tw-window i:nth-child(1) { top: 60px; } .tw-window i:nth-child(2) { top: 130px; animation-delay: -1.7s; scale: .7; } .tw-window i:nth-child(3) { top: 190px; animation-delay: -3.3s; }
-  .tw-window b { position: absolute; left: 62px; top: 92px; font-size: 54px; color: #fff; }
-  @keyframes cloudby { from { transform: translateX(200px); } to { transform: translateX(-190px); } }
-  @media (prefers-reduced-motion: reduce) { .tw-window i { animation: none; left: 30px; } }
+  /* ----- Rev Airlines: split-flap board, seat map, boarding pass, bag scan and the cabin ----- */
+  #dlgAir { width: min(980px, calc(100vw - 16px)); background: #0C0F0E; overscroll-behavior: contain; }
+  .ar { padding: clamp(16px, 3vw, 32px); } .ar-steps { display: flex; gap: 6px; } .ar-steps li { flex: 1; padding-top: 8px; border-top: 3px solid #2C332C; color: #A6B0A8; font-size: 14px; font-weight: 600; transition: border-color .4s, color .4s; } .ar-steps li.on { border-color: #FFD24A; color: #F4F7F1; } .ar-steps li.done { border-color: #7EE000; }
+  .fb { padding: 10px; border-radius: 16px; background: #050606; box-shadow: inset 0 0 0 1px #23292A; }
+  .fb-r { display: grid; grid-template-columns: 6fr 12fr 6fr 3fr; gap: 14px; align-items: center; width: 100%; padding: 6px 8px; border-radius: 9px; text-align: left; } button.fb-r { min-height: 46px; } button.fb-r:hover, button.fb-r:focus-visible { background: #1A2012; } .fb-h { color: #A6B0A8; font-size: 14px; }
+  .flap { display: flex; gap: 2px; perspective: 260px; font: 650 clamp(14px, 1.9vw, 19px)/1 var(--font-head); font-stretch: 80%; } .flap i { display: grid; place-items: center; flex: 1 1 0; min-width: 0; height: 1.75em; border-radius: 3px; font-style: normal; color: #F4F7F1; background: linear-gradient(#1D2122 48%, #050606 48% 52%, #171A1B 52%); } .flap.y i { color: #FFD24A; } .flap.g i { color: #9BEA3C; }
+  @media (max-width: 640px) { .fb { padding: 6px; } .fb-r { grid-template-columns: 11fr 6fr; gap: 8px; padding: 6px 4px; } .fb-r > :nth-child(1), .fb-r > :nth-child(4) { display: none; } }
+  .cab { width: max-content; max-width: 100%; margin: 0 auto; padding: 92px 16px 26px; border-radius: 150px 150px 30px 30px; background: linear-gradient(#DDE3DE, #C5CDC7); position: relative; } .cab::before { content: ''; position: absolute; top: 26px; left: 50%; width: 92px; height: 30px; translate: -50% 0; border-radius: 46px 46px 10px 10px; background: #22303A; }
+  .cab-row { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; } .cab-row b { width: 24px; color: #3B443E; font-size: 13px; text-align: center; } .cab-k { margin: 10px 0 6px; color: #262D28; font-size: 13px; font-weight: 650; text-align: center; }
+  .st { width: 38px; height: 40px; border-radius: 10px 10px 7px 7px; background: #2F6BB3; color: #fff; font-size: 13px; font-weight: 650; box-shadow: inset 0 -7px 0 rgba(0,0,0,.22); transition: transform .2s, background-color .2s; } .st.p { background: #3F7A12; width: 46px; } .st.f { background: #6B4A1E; width: 60px; } .st:disabled { background: #9AA39C; color: #59625B; } .st:hover:not(:disabled) { transform: translateY(-3px); } .st[aria-pressed=true] { background: #7EE000; color: #0A0F0D; transform: translateY(-3px) scale(1.08); }
+  .bp { --b: #1457A8; display: grid; grid-template-columns: minmax(0, 1fr) 168px; width: min(640px, 100%); margin: 0 auto; color: #0A0F0D; text-align: left; filter: drop-shadow(0 14px 24px rgba(0,0,0,.5)); } .bp.p { --b: #2F6B0A; } .bp.f { --b: #7A4E12; }
+  .bp > div { position: relative; padding: 0 20px 18px; background: #F7F6EF; border-radius: 16px; } .bp > div::before { content: ''; display: block; height: 12px; margin: 0 -20px 14px; border-radius: 16px 16px 0 0; background: var(--b); } .bp-stub { border-left: 2px dashed #B9BDB2; } .bp dl { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; } .bp dt { color: #55605A; font-size: 13px; } .bp dd { font-size: 17px; font-weight: 700; } .bp-to { font: 750 clamp(23px, 4vw, 33px)/1.05 var(--font-head); font-stretch: 85%; }
+  .bars { height: 50px; margin-top: 14px; } @media (max-width: 560px) { .bp { grid-template-columns: 1fr; } .bp-stub { border-left: 0; border-top: 2px dashed #B9BDB2; } .bp-stub::before { display: none !important; } .bp-stub { padding-top: 14px !important; } }
+  .slot { position: relative; overflow: hidden; padding: 0 8px 26px; } .slot::before { content: ''; display: block; position: relative; z-index: 2; height: 20px; margin: 0 auto; width: min(690px, 100%); border-radius: 12px; background: linear-gradient(#30363C, #0A0C0E 60%, #30363C); box-shadow: 0 8px 14px rgba(0,0,0,.6); }
+  .bp-ink { position: absolute; z-index: 3; right: 14px; bottom: 16px; padding: 7px 12px; border: 4px solid #C2261C; border-radius: 9px; color: #C2261C; font: 800 20px/1 var(--font-head); rotate: -11deg; opacity: .88; mix-blend-mode: multiply; }
+  .belt { position: relative; height: 238px; overflow: hidden; border-radius: 18px; background: linear-gradient(#171C1E, #0A0D0E); } .belt-b { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: repeating-linear-gradient(90deg, #23292C 0 30px, #14181A 30px 34px); border-top: 5px solid #59636A; } .belt.go .belt-b { animation: beltgo .5s linear infinite; } @keyframes beltgo { to { background-position: 34px 0; } }
+  .scan { position: absolute; z-index: 3; right: 9%; bottom: 46px; width: 168px; height: 168px; border-radius: 16px 16px 0 0; background: linear-gradient(90deg, #B8C2C8, #E7ECEE 50%, #A4AEB4); } .scan::before { content: ''; position: absolute; inset: 34px 14px 0; border-radius: 8px 8px 0 0; background: #07131C; } .scan u { position: absolute; inset: 34px 14px 0; display: flex; align-items: center; justify-content: center; gap: 6px; color: #4FD8FF; opacity: 0; } .scan b { position: absolute; top: 12px; left: 50%; width: 11px; height: 11px; translate: -50% 0; border-radius: 50%; background: #59636A; transition: background-color .2s; } .scan.ok b { background: #7EE000; box-shadow: 0 0 16px #7EE000; }
+  .case { position: absolute; left: 7%; bottom: 46px; width: 148px; height: 96px; perspective: 500px; } .case-in { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 12px; background: #3E7A12; box-shadow: inset 0 0 0 7px #2C5A0B; color: #F4F7F1; } .case-lid { position: absolute; inset: 0; border-radius: 12px; background: #4F9A18 repeating-linear-gradient(90deg, transparent 0 18px, rgba(0,0,0,.14) 18px 21px); transform-origin: top; transform: rotateX(118deg); } .case-h { position: absolute; top: -13px; left: 52px; width: 44px; height: 18px; border: 5px solid #1D2124; border-bottom: 0; border-radius: 9px 9px 0 0; }
+  .fl { position: absolute; inset: 0; z-index: 8; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #0B0E10; } .fl canvas { width: 100%; height: 100%; display: block; } .fl-i { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 28px; align-items: center; padding: 12px 22px 16px; background: #0B0E10; text-align: left; } .fl-i svg { width: 100%; height: 56px; overflow: visible; }
+  .fl-l { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; justify-content: center; pointer-events: none; } .fl-l span { padding: 8px 14px; border-radius: 12px; background: rgba(6,9,8,.82); font-size: 15px; font-weight: 600; } @media (max-width: 700px) { .fl-i { grid-template-columns: auto minmax(0, 1fr); padding: 8px 14px 12px; } .fl-i > :last-child { display: none !important; } .fl-i svg { height: 42px; } }
+  @media (max-width: 560px) { .bp-ink { position: static; display: inline-block; margin-top: 14px; } .case { left: 4%; width: 116px; height: 80px; } .case-h { left: 36px; } .case-in { gap: 1px; } .case-in svg { width: 27px; } .scan { right: 4%; width: 122px; height: 146px; } .scan u svg { width: 26px; } }
+  .pp { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 20px; border-radius: 18px; background: #EFEBDC repeating-linear-gradient(-28deg, transparent 0 15px, rgba(60,90,60,.07) 15px 17px); color: #0A0F0D; } .pp li { padding: 13px; border: 3px solid var(--k); border-radius: 14px; color: var(--k); text-align: center; rotate: var(--r); } .pp b { display: block; font: 800 19px/1.1 var(--font-head); font-stretch: 85%; } .pp span { font-size: 13px; font-weight: 600; }
   .tw-said { padding: 1px 8px; border-radius: 99px; background: #7EE000; color: #0A0D0A; font-size: 12.5px; font-weight: 650; }
   .tw-sel.tw-min { width: 84px; }
   #dlgLogin { width: min(460px, calc(100vw - 24px)); }
@@ -468,6 +484,7 @@
 <dialog id="dlgBoard" aria-label="Whiteboard"></dialog>
 <dialog id="dlgMake" class="!overflow-hidden" aria-label="Create a practice test"></dialog>
 <dialog id="dlgGuide" aria-label="Study guide"></dialog>
+<dialog id="dlgAir" aria-labelledby="airT"></dialog>
 <dialog id="dlgLogin" aria-labelledby="loginT">
   <div class="p-7 sm:p-9"></div>
 </dialog>
@@ -2723,24 +2740,48 @@ function dullesInside(T, M, R) {
   const bag = (x, z, c) => { box(g, .4, .62, .28, mat(c), x, .06, z); box(g, .24, .26, .04, dark, x, .68, z); };
   const rope = (x, z0, z1) => { for (let z = z0; z <= z1; z += 2) { tube(g, .04, .95, metal, x, 0, z); tube(g, .16, .05, metal, x, 0, z); } box(g, .04, .07, z1 - z0, mat('#1457A8'), x, .86, (z0 + z1) / 2); solid(x, (z0 + z1) / 2, .2, z1 - z0); };
   /* A lit path from the doors to the lounge */
-  for (let z = 71; z > -68; z -= 2.6) if (z > 3 || z < -14) [-1, 1].forEach(s => { const c = box(g, .5, .012, .12, glowMat(leaf, .9), s * .18, .006, z, false); c.rotation.y = s * .7; });
-  for (let z = -72; z < 75; z += 3) box(g, 30, .004, .03, mat('#000', { transparent: true, opacity: .14 }), 0, 0, z, false);
+  for (let z = 98; z > -68; z -= 2.6) if (z > 3 || z < -14) [-1, 1].forEach(s => { const c = box(g, .5, .012, .12, glowMat(leaf, .9), s * .18, .006, z, false); c.rotation.y = s * .7; });
+  for (let z = -72; z < 101; z += 3) box(g, 30, .004, .03, mat('#000', { transparent: true, opacity: .14 }), 0, 0, z, false);
 
   /* ----- Main terminal ----- */
-  for (let z = 72; z > 16; z -= 8) [-1, 1].forEach(s => { const c = add(g, new T.CylinderGeometry(.22, .62, 8.6, 8), stone, s * 13.6, 4.2, z); c.rotation.z = -s * .13; c.scale.z = .55;
+  for (let z = 96; z > 16; z -= 8) [-1, 1].forEach(s => { const c = add(g, new T.CylinderGeometry(.22, .62, 8.6, 8), stone, s * 13.6, 4.2, z); c.rotation.z = -s * .13; c.scale.z = .55;
     const pts = Array.from({ length: 17 }, (_, i) => { const u = i / 16; return new T.Vector3(-14.4 + u * 28.8, 9.3 - Math.sin(u * Math.PI) * 1.5, z); }); if (s > 0) add(g, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 32, .14, 6), white, 0, 0, 0, false); });
-  [-1, 1].forEach(s => { box(g, .1, 8, 60, glass, s * 14.9, 0, 45, false); for (let z = 16; z <= 75; z += 3) box(g, .16, 8, .12, metal, s * 14.9, 0, z, false); });
-  /* Ticket counters for Rev Airlines, with agents, scales, kiosks and queues */
-  [[66, 'Rev Airlines  A'], [56, 'Rev Airlines  C'], [47, 'Rev Airlines  Intl']].forEach(([z, label], i) => [-1, 1].forEach(s => {
+  [-1, 1].forEach(s => { box(g, .1, 8, 86, glass, s * 14.9, 0, 58, false); for (let z = 16; z <= 101; z += 3) box(g, .16, 8, .12, metal, s * 14.9, 0, z, false); });
+  /* Check-in counters for Rev Airlines, with agents, scales, kiosks and queues */
+  [[66, 'Check-in A'], [56, 'Check-in B'], [47, 'Check-in C']].forEach(([z, label], i) => [-1, 1].forEach(s => {
     const x = s * 10; box(g, 1.1, 1.05, 6.4, mat('#1C2B12'), x, 0, z); box(g, 1.25, .07, 6.6, white, x, 1.05, z); box(g, .06, .12, 6.4, glowMat(leaf, .9), x - s * .58, .62, z); solid(x, z, 1.3, 6.6);
     for (let k = -2; k <= 2; k += 2) { box(g, .06, .36, .5, dark, x, 1.1, z + k); box(g, .02, .3, .44, screen, x + s * .04, 1.13, z + k); stand(x + s * 1.1, z + k, -s * Math.PI / 2, 'stand', '#1C2B12'); box(g, .9, .14, .8, metal, x - s * .1, 0, z + k + 1); }
-    box(g, .2, 2.8, 6.4, mat('#20262D'), x + s * 2.4, 0, z); word(label, x + s * 2.27, 2.2, z, 5, leaf, '#10161C', -s * Math.PI / 2); rope(x - s * 2.6, z - 3, z + 3);
+    box(g, .2, .8, 6.4, mat('#20262D'), x + s * 2.4, 2.1, z); [-3, 3].forEach(o => box(g, .14, 2.2, .14, metal, x + s * 2.4, 0, z + o)); word(label, x + s * 2.27, 2.5, z, 5, leaf, '#10161C', -s * Math.PI / 2); rope(x - s * 2.6, z - 3, z + 3);
     stand(x - s * 1.5, z - 1.6 + i, s * Math.PI / 2); bag(x - s * 1.5, z - 2.3 + i, ['#C9553A', '#2F7F76', '#1457A8'][i]);
   }));
   [62, 51].forEach(z => [-1, 1].forEach(s => [0, 1.3, 2.6].forEach(o => { box(g, .5, 1.25, .34, metal, s * 4.2, 0, z - o); box(g, .42, .34, .04, screen, s * 4.2, .86, z - o + .18); solid(s * 4.2, z - o, .5, .4); })));
-  const board = M.paper(1024, 420, c => { c.fillStyle = '#0A0C0E'; c.fillRect(0, 0, 1024, 420); c.font = '700 34px system-ui'; c.fillStyle = '#FFD24A'; c.fillText('DEPARTURES   Rev Airlines', 30, 46); const rows = [['RV 101', 'Miami', 'C2', 'Boarding'], ['RV 214', 'New York', 'C6', 'On time'], ['RV 330', 'Chicago', 'C9', 'On time'], ['RV 448', 'London', 'C12', 'On time'], ['RV 512', 'Tokyo', 'C14', 'Delayed'], ['RV 627', 'Finals Week', 'C16', 'You got this']]; rows.forEach((r, i) => [30, 210, 560, 700].forEach((x, k) => { c.fillStyle = k === 3 ? (r[3] === 'Delayed' ? '#FF8A5C' : '#7EE000') : '#F4F7F1'; c.fillText(r[k], x, 100 + i * 55); })); });
+  const board = M.paper(1024, 420, c => { c.fillStyle = '#0A0C0E'; c.fillRect(0, 0, 1024, 420); c.font = '700 34px system-ui'; c.fillStyle = '#FFD24A'; c.fillText('DEPARTURES   Rev Airlines', 30, 46); const rows = flights().slice(0, 6).map(f => ['RV ' + f.no, CITIES[f.dest].name, f.gate, f.len + ' min']); rows.forEach((r, i) => [30, 210, 560, 700].forEach((x, k) => { c.fillStyle = k === 3 ? '#7EE000' : '#F4F7F1'; c.fillText(r[k], x, 100 + i * 55); })); });
   [-8.5, 8.5].forEach(x => { const m = add(g, new T.PlaneGeometry(9, 3.7), new T.MeshBasicMaterial({ map: board }), x, 3.6, 40.3, false); box(g, 9.2, .14, .14, dark, x, 1.7, 40.2); [-4.4, 4.4].forEach(o => tube(g, .06, 1.8, metal, x + o, 0, 40.2)); });
 
+  /* ----- Ticketing hall: desks down both sides, kiosk islands, a route globe and split-flap boards ----- */
+  const plain = (w, h, draw) => new T.MeshBasicMaterial({ map: M.paper(w, h, draw) });
+  const kiosk = plain(256, 320, c => { c.fillStyle = '#0B1A08'; c.fillRect(0, 0, 256, 320); c.fillStyle = '#7EE000'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#0A0F0D'; c.font = '800 32px system-ui'; c.fillText('Rev Airlines', 26, 44); c.fillStyle = '#F4F7F1'; c.font = '700 34px system-ui'; ['Pick a flight', 'Pick a seat', 'Go study'].forEach((s, i) => c.fillText(s, 24, 124 + i * 52)); c.fillStyle = '#FFD24A'; c.fillRect(24, 256, 208, 44); c.fillStyle = '#0A0F0D'; c.font = '800 28px system-ui'; c.fillText('Buy ticket', 58, 288); });
+  [[-6.4, 92], [6.4, 84], [-6.4, 82]].forEach(([x, z]) => {
+    tube(g, 1, .16, dark, x, 0, z, 1.1, 28); tube(g, .3, 3.3, metal, x, 0, z); solid(x, z, 2.5, 2.5); const ring = add(g, new T.TorusGeometry(1.5, .07, 10, 40), glowMat(leaf, 1.6), x, 3.3, z, false); ring.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) { const k = new T.Group(), a = i * Math.PI / 2; k.position.set(x + Math.sin(a) * .95, 0, z + Math.cos(a) * .95); k.rotation.y = a; box(k, .72, 1, .3, white, 0, 0, 0); box(k, .8, 1, .1, dark, 0, .92, -.04).rotation.x = -.22; const s = add(k, new T.PlaneGeometry(.7, .88), kiosk, 0, 1.43, .025, false); s.rotation.x = -.22; box(k, .74, .05, .32, glowMat(leaf, 1), 0, .98, .02); g.add(k); }
+    word('Tickets', x, 2.72, z + .34, 2.2, leaf); const back = word('Tickets', x, 2.72, z - .34, 2.2, leaf); back.rotation.y = Math.PI; stand(x + 1.9, z + .8, -2, 'stand'); bag(x + 2.3, z + 1.3, '#C9553A');
+  });
+  [-1, 1].forEach(s => { const x = s * 11.6; box(g, 1.1, 1.05, 18, mat('#1C2B12'), x, 0, 88); box(g, 1.3, .07, 18.2, white, x, 1.05, 88); box(g, .06, .14, 18, glowMat(leaf, 1), x - s * .58, .6, 88); solid(x, 88, 1.3, 18.2); box(g, .3, .9, 18, dark, x + s * 2.2, 2.5, 88); [79.4, 88, 96.6].forEach(z => box(g, .2, 2.6, .2, metal, x + s * 2.2, 0, z)); [82.5, 93.5].forEach(z => word('Tickets', x + s * 2.04, 2.95, z, 5, '#FFD24A', '#10161C', -s * Math.PI / 2));
+    for (let z = 81; z < 97; z += 3.4) { box(g, .06, .4, .56, dark, x, 1.1, z); box(g, .02, .34, .5, screen, x + s * .04, 1.13, z); stand(x + s * 1.1, z, -s * Math.PI / 2, 'stand', '#1C2B12'); } stand(x - s * 1.5, 84.4, s * Math.PI / 2); stand(x - s * 1.5, 91.2, s * Math.PI / 2); bag(x - s * 1.5, 92, '#2F7F76'); });
+  /* Globe with planes circling it */
+  const globe = new T.Group(); globe.userData.keep = true; globe.position.set(6.6, 2.5, 92.5); g.add(globe); tube(g, 1.3, .5, dark, 6.6, 0, 92.5, 1.7, 32); add(g, new T.TorusGeometry(1.4, .05, 10, 48), glowMat('#4FD8FF', 1.8), 6.6, .52, 92.5, false).rotation.x = Math.PI / 2; solid(6.6, 92.5, 3.4, 3.4);
+  const shell = new T.Mesh(new T.SphereGeometry(1.35, 28, 18), new T.MeshBasicMaterial({ color: '#0E3A55', transparent: true, opacity: .72 })), wire = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(1.38, 18, 12)), new T.LineBasicMaterial({ color: '#4FD8FF', transparent: true, opacity: .5 })), planes = []; globe.add(shell, wire);
+  for (let i = 0; i < 3; i++) { const o = new T.Group(); o.rotation.set(i * 1.1 + .4, i * 2, 0); const ring = new T.Mesh(new T.TorusGeometry(1.75, .012, 6, 64), new T.MeshBasicMaterial({ color: ['#7EE000', '#FFD24A', '#FF7F61'][i] })); ring.rotation.x = Math.PI / 2; const p = new T.Mesh(new T.ConeGeometry(.09, .3, 8), new T.MeshBasicMaterial({ color: '#FFFFFF' })); o.add(ring, p); globe.add(o); planes.push(p); }
+  walkers.push(t => { wire.rotation.y = shell.rotation.y = t * .25; planes.forEach((p, i) => { const a = t * (.5 + i * .14); p.position.set(Math.cos(a) * 1.75, 0, Math.sin(a) * 1.75); p.rotation.set(Math.PI / 2, 0, a); }); });
+  /* Departures boards: one row at a time rolls over, like the real thing */
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 430; const cx = cv.getContext('2d'), tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const lines = flights().slice(0, 7).map(f => `${('RV ' + f.no).padEnd(8)}${CITIES[f.dest].name.padEnd(15)}${(f.len + ' MIN').padEnd(8)}${f.gate.padEnd(3)}`.toUpperCase()), cell = (r, i, ch) => { const x = 20 + i * 29, y = 66 + r * 51; cx.fillStyle = '#1A1E1F'; cx.fillRect(x, y, 26, 44); cx.fillStyle = '#050606'; cx.fillRect(x, y + 21, 26, 2); cx.fillStyle = i < 8 ? '#F4F7F1' : i < 23 ? '#FFD24A' : '#9BEA3C'; cx.fillText(ch, x + 13, y + 24, 23); };
+  const line = (r, k = 99) => [...lines[r]].forEach((ch, i) => cell(r, i, i < k ? ch : ROLL[Math.random() * 36 | 0])); cx.fillStyle = '#050606'; cx.fillRect(0, 0, 1024, 430); cx.font = '700 30px system-ui'; cx.fillStyle = '#F4F7F1'; cx.fillText('Departures', 22, 44); cx.textAlign = 'right'; cx.fillText('Flight time is study time', 1000, 44); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = '700 32px system-ui'; lines.forEach((_, r) => line(r));
+  let flipAt = 0, flipRow = 0, flipT = 0; walkers.push(t => { if (t < flipAt) return; if (!flipT) flipT = t; if (t - flipT > 1.4) { line(flipRow); flipRow = (flipRow + 1) % lines.length; flipAt = t + 1.6; flipT = 0; } else { line(flipRow, (t - flipT) * 26 | 0); flipAt = t + .06; } tex.needsUpdate = true; });
+  [-8.6, 8.6].forEach(x => { const m = add(g, new T.PlaneGeometry(10, 4.2), new T.MeshBasicMaterial({ map: tex }), x, 3.7, 76.3, false); m.userData.keep = true; box(g, 10.2, .16, .16, dark, x, 1.52, 76.2); box(g, 10.2, .16, .16, dark, x, 5.8, 76.2); [-4.9, 4.9].forEach(o => { tube(g, .07, 5.8, metal, x + o, 0, 76.2); solid(x + o, 76.2, .3, .3); }); });
+  [-1, 1].forEach(s => { box(g, 36, .1, 88, mat('#3A4046'), s * 33, -.2, 58, false); const j = revJet(T, M, s > 0 ? '#7EE000' : '#FF5A36'); j.scale.setScalar(.55); g.add(j); walkers.push(t => { const u = (t * 3 + (s > 0 ? 50 : 0)) % 100; j.position.set(s * 24, 0, s > 0 ? 108 - u : 8 + u); j.rotation.y = s > 0 ? Math.PI : 0; }); });
+  /* Bags ride the belt behind the check-in desks */
+  [-1, 1].forEach(s => { box(g, .9, .5, 27, dark, s * 12.9, 0, 56.5); box(g, .74, .04, 27, mat('#30363C'), s * 12.9, .5, 56.5); for (let i = 0; i < 6; i++) { const b = new T.Group(); b.userData.keep = true; box(b, .42, .5, .7, mat(['#C9553A', '#2F7F76', '#1457A8', '#D9A021', '#7A3B69', '#4B7F3E'][i]), 0, 0, 0); box(b, .1, .1, .24, dark, 0, .5, 0); g.add(b); walkers.push(t => { b.position.set(s * 12.9, .54, 69.4 - (t * 1.3 + i * 4.3) % 25.8); }); } });
   /* ----- Security ----- */
   const partition = (z, gap, h = 2.4, m = glass) => [-1, 1].forEach(s => { const w = 15 - gap; box(g, w, h, .2, m, s * (gap + w / 2), 0, z, false); box(g, w, .12, .26, metal, s * (gap + w / 2), h, z, false); solid(s * (gap + w / 2), z, w, .4); });
   partition(40, 4); [-9, 9].forEach(x => word('Security Checkpoint', x, 1.5, 40.16, 7, '#FFFFFF', '#1457A8'));
@@ -2797,7 +2838,7 @@ function dullesInside(T, M, R) {
   fuse(lineup); g.add(lineup); lineup.userData.keep = true;
   /* People on the move */
   [[2.9, 70, 18, 1.3], [-2.9, 44, 72, 1.1], [-2.7, 6, 37, 1.4], [3, 36, 8, 1.2], [3.2, -10, -40, 1.3], [-3.2, -39, -9, 1], [7.6, -10, -13, .7], [-2.7, -45, -68, .8], [2.7, -68, -45, .7], [-12, 63, 45, 1.2]].forEach(([x, a, b, v], i) => { const f = M.person(M.anyLook()), len = Math.abs(b - a); f.g.userData.keep = true; g.add(f.g); if (i % 2 === 0) box(f.g, .34, .5, .24, mat(['#C9553A', '#1457A8', '#30363C'][i % 3]), .42, .05, -.35); walkers.push(t => { const u = (t * v + i * 7) % (len * 2), back = u > len, k = back ? len * 2 - u : u, z = a + Math.sign(b - a) * k; f.g.position.set(x, 0, z); f.g.rotation.y = (b > a) !== back ? 0 : Math.PI; f.pose('walk', t * v * 2.5 + i, .34); }); });
-  return { walkers, host: [-8.9, 57, Math.PI / 2] };
+  return { walkers, host: [-8.9, 57, Math.PI / 2], spots: [{ k: 'ticket', z: 88.5, d: 11 }, { k: 'desk', z: 57, d: 15 }, { k: 'gate', z: -25, d: 15 }] };
 }
 
 /* ---------- A second pass of detail for every other spot ---------- */
@@ -2880,7 +2921,7 @@ function richFront(T, M, b, p, night) {
 
 /* Inside each place: furniture, seats and things to bump into */
 function townRoom(T, M, p) {
-  const { mat, glowMat, box, tube, ball, sign, pool, add } = M, g = new T.Group(), seats = [], solids = [], K = p.kind, W = K === 'home' ? 11 : K === 'airport' ? 30 : 20, D = K === 'home' ? 9 : K === 'airport' ? 150 : 15, open = K === 'park' || K === 'beach';
+  const { mat, glowMat, box, tube, ball, sign, pool, add } = M, g = new T.Group(), seats = [], solids = [], K = p.kind, W = K === 'home' ? 11 : K === 'airport' ? 30 : 20, D = K === 'home' ? 9 : K === 'airport' ? 202 : 15, open = K === 'park' || K === 'beach';
   const tone = { cafe: p.id === 'owl' ? ['#3A2E4E', '#2A2342', '#8C6BFF'] : ['#8A5A3C', '#B5523A', '#FFB27A'], library: ['#6B4A2F', '#D9CCAE', '#FFDFA0'], books: ['#7A5638', '#2B6E66', '#FFE0A8'], store: ['#B9BDB8', '#E2B33C', '#FFFFFF'], airport: ['#7B8792', '#C5D3DC', '#FFFFFF'], beach: ['#E9D3A6', '#000', '#FFD9A8'], home: ['#8C6A4A', '#566579', '#FFD9A0'], park: ['#3F7D3A', '#000', '#FFE9B8'] }[K];
   box(g, W, .2, D, mat(tone[0]), 0, -.2, 0); if (open) { box(g, 60, .1, 50, mat('#37703A'), 0, -.32, 0); } else for (let x = -W / 2 + 1; x < W / 2 && K !== 'airport'; x += 2) box(g, .03, .004, D, mat('#000', { transparent: true, opacity: .16 }), x, 0, 0, false);
   const wood = mat('#7A5233'), dark = mat('#1D2124'), wall = mat(tone[1]), H = 4.4, solid = (x, z, w, d) => solids.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
@@ -2904,7 +2945,7 @@ function townRoom(T, M, p) {
   if (K === 'books') { [-7.6, -4, 4, 7.6].forEach(x => shelf(x, -6.9, 3.3, 0, 3)); shelf(-9.6, -3.6, 4, Math.PI / 2, 3); shelf(9.6, -3.6, 4, -Math.PI / 2, 3); shelf(0, -1.6, 4, 0, 1.7); view(3, 2.4, 0, 2.4, -D / 2 + .03); [[-6, -2, .6], [-6, 2.6, 1], [6, -2, -.6], [6, 2.6, -1], [-2.4, 4.4, 2.6], [2.4, 4.4, -2.6]].forEach(([x, z, a], i) => { chair(x, z, a, ['#C9553A', '#D9A021', '#4A6FA5'][i % 3]); const tx = x + Math.sin(a) * 1, tz = z + Math.cos(a) * 1; round(tx, tz); const q = pool(tone[2], 5, 5, .3); q.position.set(x, .02, z); g.add(q); }); plant(9, 6.4); plant(-9, 6.4); }
   if (K === 'store') { [-6, -1.5].forEach(x => [-3.4, .4].forEach(z => shelf(x, z, 3.6, 0, 1.7))); box(g, 4.4, 1, .9, mat('#30363C'), 6.6, 0, -4.4); solid(6.6, -4.4, 4.4, .9); host = [6.6, -5.5, 0]; [-7.4, -4.9, -2.4].forEach(x => { box(g, 2.3, 2.7, .8, mat('#E9EDEA'), x, 0, -6.9); box(g, 2, 2.3, .05, glowMat('#CFEBFF', .9), x, .2, -6.47); for (let i = 0; i < 18; i++) tube(g, .07, .28, mat(['#7EE000', '#FF5A36', '#2F8CFF', '#F0A500'][i % 4]), x - .8 + i % 6 * .32, .3 + (i / 6 | 0) * .72, -6.42); }); solid(-4.9, -6.9, 7.4, 1); box(g, .7, .06, 11, wood, 9.4, 1, 1.6); solid(9.4, 1.6, .7, 11); [-2.4, -.4, 1.6, 3.6, 5.6].forEach(z => chair(8.6, z, Math.PI / 2)); [-5, 0].forEach(x => { table(x, 4.6, 2.2, .9); chair(x - .5, 5.5, Math.PI); chair(x + .5, 5.5, Math.PI); lamp(x, 3.1, 4.6); }); sign(g, 'Open late', '#FF8A5C', 4, 6.4, 3.2, -D / 2 + .04); }
   let air = null;
-  if (K === 'airport') { air = dullesInside(T, M, { g, seats, solid, chair, table, plant }); host = air.host; g.children.forEach(o => { if (o.isGroup && o !== front && !o.userData.keep) o.userData.keep = false; }); M.fuse(g); }
+  if (K === 'airport') { air = dullesInside(T, M, { g, seats, solid, chair, table, plant }); host = air.host; g.children.forEach(o => { if (o.isGroup && o !== front && !o.userData.keep) o.userData.keep = false; }); front.userData.keep = true; M.fuse(g); }
   if (K === 'home') { box(g, 2.6, .45, 3.6, mat('#EDE8DC'), 3.6, 0, -2.4); box(g, 2.6, .16, 2.4, mat('#7EE000'), 3.6, .45, -1.8); box(g, 1.9, .2, .7, mat('#fff'), 3.6, .47, -3.7); solid(3.6, -2.4, 2.6, 3.6); view(3.4, 2, -1.8, 2.5, -D / 2 + .03); table(-1.8, -3.5, 2.6, .95); chair(-1.8, -2.45, Math.PI); tube(g, .03, .4, dark, -.8, .8, -3.7); ball(g, .1, glowMat('#FFD9A0', 2), -.8, 1.24, -3.7); shelf(-5.1, 0, 3, Math.PI / 2); box(g, 4, .02, 2.6, mat('#C9553A'), -.6, 0, .8); chair(-3.9, 2.7, 2.2, '#4A6FA5'); plant(4.8, 3.4); lamp(-.6, 3.2, .6); }
   if (K === 'beach') {
     g.children.slice().forEach(o => g.remove(o)); const s = add(g, new T.PlaneGeometry(120, 60), mat('#E9D3A6', { roughness: .95 }), 0, 0, 0, false); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; const w = add(g, new T.PlaneGeometry(400, 200), M.sea, 0, .02, -112, false); w.rotation.x = -Math.PI / 2; const fo = add(g, new T.PlaneGeometry(400, 1.3), mat('#F6FAF8', { transparent: true, opacity: .8 }), 0, .035, -12.2, false); fo.rotation.x = -Math.PI / 2;
@@ -2913,7 +2954,7 @@ function townRoom(T, M, p) {
   }
   if (K === 'park') { [[-6, -3], [0, -3.6], [6, -3], [-6.4, 2.4], [6.4, 2.4]].forEach(([x, z]) => { table(x, z, 2.3, .95, mat('#8A5F3A')); [-1, 1].forEach(s => { box(g, 2.3, .07, .4, wood, x, .44, z + s * .95); [-.55, .55].forEach(o => seats.push({ x: x + o, z: z + s * .95, a: s > 0 ? Math.PI : 0 })); }); }); const lk = add(g, new T.CircleGeometry(12, 40), new T.MeshStandardMaterial({ color: '#236C98', roughness: .15, metalness: .4 }), 0, .01, -16, false); lk.rotation.x = -Math.PI / 2; lk.scale.set(2, .6, 1); [[-10, -5], [10, -6], [-11, 1], [11, 0], [-9.4, 6], [9.6, 6], [-15, -8], [15, -8], [-14, 4], [14, 5]].forEach(([x, z], i) => { const s = 1 + i % 3 * .25; tube(g, .22, 2.4 * s, wood, x, 0, z, .15); [[0, 3, 0, 1.5], [.7, 2.5, .3, 1], [-.7, 2.6, -.3, 1.1]].forEach(([a, b, c, r], j) => add(g, new T.IcosahedronGeometry(r * s, 1), mat(['#3F8F45', '#357C3D', '#4BA04F'][j], { flatShading: true }), x + a, b * s, z + c)); solid(x, z, .6, .6); }); for (let x = -8; x <= 8; x += 1.6) { tube(g, .03, .3, dark, x, 2.8 - Math.cos(x / 2.6) * .15, .4); ball(g, .08, glowMat('#FFD892', 2), x, 2.75 - Math.cos(x / 2.6) * .15, .4).castShadow = false; } [-8.6, 8.6].forEach(x => tube(g, .06, 3.2, dark, x, 0, .4)); }
   if (K !== 'airport') { richRoom(T, M, p, { g, solid, W, D }); g.userData = {}; const keepFront = front && front.parent; if (keepFront) front.userData.keep = true; M.fuse(g); }
-  return { g, seats, solids, W, D, host, open, front, long: !!air, walkers: air?.walkers };
+  return { g, seats, solids, W, D, host, open, front, long: !!air, walkers: air?.walkers, spots: air?.spots };
 }
 
 /* Traffic that picks lanes and obeys lights, taxis that pull over, and a crowd drawn in one call */
@@ -3017,17 +3058,17 @@ function townGame(T, canvas, ui) {
   const tune = c => { const had = ride; ride = M.supercar(c); if (had) { world.remove(had.g); M.drop(had.g); } ride.beam.visible = night; world.add(ride.g); };
   let mode = 'walk', place = null, room = null, seat = null, goal = null, camA = .35, studioT = 0, folk = [], studio = null, shake = 0, taxiRun = null, time = 0, near = null, running = false, boost = 1, last = 0;
   let tour = null, told = 9, hop = false;
-  const TOUR = [68, 52, 40, 27, 14, 4, -1, -14, -28, -40, -47], SAY = [[60, 'Welcome to Rev Intl. Check in is at the Rev Airlines counters. Follow the green arrows.'], [42, 'Next is security. Walk through the middle arch.'], [15, 'The AeroTrain is just ahead. It takes you to Concourse C.'], [-16, 'Concourse C. Your Rev Airlines planes are at the gates.'], [-43, 'This is the Rev Premium Lounge. Pick any seat and sit down to start your timer.']];
+  const TOUR = [94, 88, 80, 68, 57, 40, 27, 14, 4, -1, -14, -24, -28, -40, -47], SAY = [[99.5, 'Welcome to Rev Intl. Buy a ticket at any kiosk or desk. Your flight time is your study time.'], [73, 'This is check-in. Drop your bag at a desk.'], [42, 'Next is security. Walk through the middle arch.'], [15, 'The AeroTrain is just ahead. It takes you to Concourse C.'], [-16, 'Concourse C. Your Rev Airlines planes are at the gates.'], [-43, 'This is the Rev Premium Lounge. Pick any seat and sit down to start your timer.']]; let tourEnd = -47;
   function airport() {
     if (told < SAY.length && pl.z < SAY[told][0]) say(SAY[told++][1], 'Rev', 5200);
     const south = tour !== null || Math.cos(pl.a) < 0;
     if (!hop && (south && pl.z < -2 && pl.z > -7 || !south && pl.z < -8 && pl.z > -10.5 && Math.abs(pl.x) < 2.5)) { hop = true; say(south ? 'Doors closing. Next stop, Concourse C.' : 'Riding back to the main terminal.', 'AeroTrain'); fade(() => { Object.assign(pl, { x: 0, z: south ? -12.5 : 7, a: south ? Math.PI : 0 }); camA = pl.a; hop = false; if (tour !== null) tour = TOUR.findIndex(z => z < -13); jump(); }); }
   }
   function guided(dt) {
-    if (Math.hypot(input.x, input.y) > .1) { tour = null; say('You’re free to explore. The lounge is straight ahead.', 'Rev'); return; }
+    if (Math.hypot(input.x, input.y) > .1) { tour = null; say('You’re free to explore.', 'Rev'); return; }
     if (hop) return me.pose('stand', time);
     const z = TOUR[tour], dz = z - pl.z, dx = -pl.x, d = Math.hypot(dx, dz);
-    if (d < .5) { if (++tour >= TOUR.length) { tour = null; me.pose('stand', time); } return; }
+    if (d < .5) { if (TOUR[tour] === tourEnd || ++tour >= TOUR.length) { tour = null; me.pose('stand', time); } return; }
     pl.a = turn(pl.a, Math.atan2(dx, dz), ease(9, dt)); const v = Math.min(5.4 * dt, d); pl.x += dx / d * v; pl.z += dz / d * v; pl.step += v * 2.5; me.pose('walk', pl.step, 1.1);
   }
   const rooms = {}, input = { x: 0, y: 0, run: false, brake: false }, camP = V(176, 4, -28), look = V(0, 1, 0);
@@ -3071,7 +3112,7 @@ function townGame(T, canvas, ui) {
       ashore(); if (room) outside(); if (mode === 'drive') { getOut(); } taxi.g.visible = false; taxiRun = null; place = p; Object.assign(pl, { x: p.door[0], z: p.door[1] }); setGoal(null); world.visible = false; room = rooms[p.id] ||= townRoom(T, M, p); room.seats.forEach(s => { s.by = null; }); scene.add(room.g); light(night); mode = 'room'; me.g.visible = true; Object.assign(pl, { x: room.open ? 0 : 0, z: room.D / 2 - 1, a: Math.PI }); camA = Math.PI;
       const free = shuffle(room.seats).sort((a, b) => !!b.lounge - !!a.lounge), who = shuffle(LOCALS); folk = who.slice(0, p.crowd).map(([name, topic], i) => { const f = M.person(M.anyLook()), s = free[i]; s.by = name; f.g.position.set(s.x, 0, s.z); f.g.rotation.y = s.a; scene.add(f.g); return { ...f, name, topic, x: s.x, z: s.z, t: Math.random() * 20, tag: tag(name, topic) }; });
       if (room.host) { const f = M.person({ ...M.anyLook(), top: '#1B1F1C' }); f.g.position.set(room.host[0], 0, room.host[1]); f.g.rotation.y = room.host[2]; scene.add(f.g); folk.push({ ...f, host: true, name: 'Staff', topic: '', x: room.host[0], z: room.host[1], t: 3, tag: tag(p.kind === 'cafe' ? 'Barista' : p.kind === 'store' ? 'Cashier' : 'Gate agent', '') }); }
-      folk.forEach(f => { f.tag.position.set(f.x, f.host ? 2.35 : 1.98, f.z); f.tag.visible = false; scene.add(f.tag); }); ui.arrived(p, p.crowd); if (room.long) { tour = 0; told = 0; hop = false; } jump();
+      folk.forEach(f => { f.tag.position.set(f.x, f.host ? 2.35 : 1.98, f.z); f.tag.visible = false; scene.add(f.tag); }); ui.arrived(p, p.crowd); if (room.long) { tour = 0; told = 0; hop = false; tourEnd = ui.airStop(); } jump();
     }; now ? go() : fade(go);
   }
   const tag = (n, t) => { const c = M.paper(420, 110, g => { g.fillStyle = 'rgba(10,15,13,.86)'; g.beginPath(); g.roundRect(4, 4, 412, 102, 26); g.fill(); g.textAlign = 'center'; g.fillStyle = '#F4F7F1'; g.font = '700 44px "Mona Sans", system-ui'; g.fillText(n, 210, t ? 50 : 70); if (t) { g.fillStyle = '#9BEA3C'; g.font = '500 32px "Mona Sans", system-ui'; g.fillText(t, 210, 90); } }), s = new T.Sprite(new T.SpriteMaterial({ map: c, depthTest: false, transparent: true })); s.scale.set(1.26, .33, 1); s.renderOrder = 9; return s; };
@@ -3092,7 +3133,7 @@ function townGame(T, canvas, ui) {
       const s = room.seats.filter(s => !s.by).map(s => [Math.hypot(s.x - pl.x, s.z - pl.z), s]).sort((a, b) => a[0] - b[0])[0], f = folk.map(f => [Math.hypot(f.x - pl.x, f.z - pl.z), f]).sort((a, b) => a[0] - b[0])[0], doorway = pl.z > room.D / 2 - 1.5 && Math.abs(pl.x) < 2.2;
       seatRing.visible = !!s && s[0] < 1.7; if (seatRing.visible) seatRing.position.set(s[1].x, .03, s[1].z); folk.forEach(q => { q.tag.visible = Math.hypot(q.x - pl.x, q.z - pl.z) < 3.4; });
       if (tour !== null) { seatRing.visible = false; near = { text: 'Skip to the lounge', run: () => fade(() => { tour = null; told = SAY.length - 1; Object.assign(pl, { x: 0, z: -45, a: Math.PI }); camA = pl.a; jump(); }) }; return ui.prompt(near.text); }
-      if (s && s[0] < 1.5) near = { text: 'Sit here and focus', seat: s[1], run: () => sit(s[1]) }; else if (f && f[0] < 1.9) near = { text: `Say hi to ${f[1].name === 'Staff' ? 'the staff' : f[1].name}`, run: () => chat(f[1]) }; else if (doorway) near = { text: 'Go outside', run: leave };
+      if (s && s[0] < 1.5) near = { text: 'Sit here and focus', seat: s[1], run: () => sit(s[1]) }; else if (f && f[0] < 1.9) near = { text: `Say hi to ${f[1].name === 'Staff' ? 'the staff' : f[1].name}`, run: () => chat(f[1]) }; else if (doorway) near = { text: 'Go outside', run: leave }; else { const q = room.spots?.find(q => Math.abs(pl.z - q.z) < q.d && ui.airText(q.k)); if (q) near = { text: ui.airText(q.k), run: () => ui.air(q.k) }; }
     } else if (mode === 'walk') {
       const p = [...PLACES, GARAGE].find(p => Math.hypot(p.door[0] - pl.x, p.door[1] - pl.z) < (p.kind === 'airport' ? 5 : 3.4)), dc = Math.hypot(cr.x - pl.x, cr.z - pl.z);
       if (p) near = p === GARAGE ? { text: 'Customize your car', run: () => ui.open('car') } : { text: `Go into ${p.name}`, run: () => enter(p) }; else if (dc < 4) near = { text: 'Drive your car', run: () => fade(() => { mode = 'drive'; me.g.visible = false; camA = cr.a; if (goal) setGoal(goal); jump(); }) };
@@ -3241,6 +3282,8 @@ function townGame(T, canvas, ui) {
   let slow = 0, seen = 0; function pace(raw) { if (raw > .2 || raw <= 0) return; seen++; slow = mix(slow, raw, .04); if (seen > 90 && slow > .034) { seen = 0; if (ratio > 1) { ratio = 1; size(); } else if (low && FX.q.mirror) FX.q.mirror = 0; else if (FX.q.blur) FX.q.blur = false; else if (FX.q.mirror) FX.q.mirror = 0; else if (gl.shadowMap.enabled) { gl.shadowMap.enabled = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); } else if (ratio > .7) { ratio = .7; size(); } } }
   function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; gl.setPixelRatio(ratio); gl.setSize(w, h, false); FX.size(Math.max(4, w * ratio | 0), Math.max(4, h * ratio | 0)); cam.aspect = w / h; if (studio) { const [sx, sy] = ui.shift(); cam.setViewOffset(w, h, sx, sy, w, h); } else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
   return {
+    /* Walk the student to a spot in the airport, or put them there straight away */
+    guide(z, now) { if (mode === 'sit') return; const go = () => { if (!room?.long) enter(PLACES.find(p => p.kind === 'airport'), true); if (now) { tour = null; told = SAY.length - 1; Object.assign(pl, { x: 0, z: z + 2, a: Math.PI }); } else { if (pl.z < z + 1) { pl.x = 0; pl.z = z + 10; } tour = TOUR.findIndex(t => t < pl.z - .5); tourEnd = z; told = SAY.findIndex(q => q[0] < pl.z); if (told < 0) told = SAY.length; } hop = false; camA = pl.a = Math.PI; jump(); }; now || !room?.long || pl.z < z + 1 ? fade(go) : go(); },
     input, light, size, walk, drive, setRide, goTo, weather() { setClimate(); light(); }, ride: () => rideKind, taxi: rideTaxi, enter, leave, stand, startChase, endChase, backToSeat, takeSeat(p) { if (mode === 'sit') return; if (!room || place !== p) enter(p, true); const free = room.seats.filter(s => !s.by).sort((a, b) => Math.hypot(a.x, a.z - 1) - Math.hypot(b.x, b.z - 1)); sit(p.kind === 'airport' ? free.find(s => s.lounge) || free[0] : free[0]); }, street(car) { clearField(); if (room) outside(); taxi.g.visible = false; taxiRun = null; setGoal(null); if (mode === 'drive') { if (!car) getOut(); } else { mode = 'walk'; me.g.visible = true; } input.x = input.y = 0; cr.vx = cr.vz = 0; jump(); }, chase: () => chase, resume(p) { enter(p, true); sit(room.seats.find(s => !s.by), true); }, dress: l => dress(l), tune: c => tune(c), act: () => near?.run(), look: k => light(k), studio(k) { if (k === 'me' && (mode === 'drive' || mode === 'taxi')) { if (mode === 'taxi') { taxi.g.visible = false; taxiRun = null; mode = 'walk'; me.g.visible = true; } else getOut(); } if (k === 'car' && room) { outside(); mode = 'walk'; } if (k === 'car' && mode === 'walk' && Math.hypot(cr.x - pl.x, cr.z - pl.z) > 30) { const n = nearRoad(pl.x, pl.z); cr.x = n[0]; cr.z = n[1]; } if (k === 'me' && mode !== 'sit') pl.a = room ? 0 : clearest(); studio = k; studioT = 0; size(); jump(); },
     start() { if (running) return; running = true; last = performance.now(); size(); requestAnimationFrame(frame); }, stop() { running = false; }, state: () => ({ mode, place, goal, near: near?.text, pl, cr, folk: folk.length, night, calls: gl.info.render.calls, tris: gl.info.render.triangles }), scene, cam, FX, life, cr,
   };
@@ -5502,7 +5545,7 @@ function hubHTML() {
     + sec('Study rooms', window.revRoomsHTML ? window.revRoomsHTML() : '')
     + sec('Get around', `<div class="grid grid-cols-2 gap-2">${Object.entries(RIDES).map(([k, r]) => `<button class="tw-o" data-hub="ride" data-v="${k}" aria-pressed="${k === ride}" ${dis}>${r.name}</button>`).join('')}</div><p class="mt-1.5 text-[13px] text-mute">Boats leave from the Marina. Dock to come ashore.</p>`)
     + sec('Metro', `<div class="grid grid-cols-2 gap-2">${METRO.map(([name], i) => `<button class="tw-o" data-hub="metro" data-v="${i}" ${dis}>${name}</button>`).join('')}</div>`)
-    + sec('Flights from Rev Intl', `<div class="grid gap-2">${Object.entries(CITIES).filter(([k]) => k !== cityId).map(([k, c]) => `<div class="tw-card"><p class="font-semibold">${c.name}</p><p class="text-[14px] text-mute">${c.tag}</p><div class="mt-2 flex flex-wrap gap-2"><button class="btn btn-p btn-sm" data-hub="fly" data-v="${k}" ${dis}>Fly now</button><button class="btn btn-s btn-sm" data-hub="flystudy" data-v="${k}" ${dis}>Study on the flight</button></div></div>`).join('')}</div>`)
+    + sec('Rev Airlines', `<div class="tw-card"><p class="font-semibold">${ticket() ? `${rvNo(ticket())} to ${CITIES[ticket().dest].name}` : 'Fly to another city'}</p><p class="text-[14px] text-mute">${ticket() ? ticket().checked ? 'You’re checked in and ready to board.' : 'You have a ticket. Next, check in.' : 'Pick a flight at Rev Intl. Your flight time is your study time.'}</p><div class="mt-2 flex flex-wrap gap-2"><button class="btn btn-p btn-sm" data-hub="air" ${dis}>${ticket() ? ticket().checked ? 'Boarding pass' : 'Check in' : 'Buy a ticket'}</button><button class="btn btn-s btn-sm" data-hub="airport" ${dis}>Walk through the airport</button></div><p class="mt-4 text-[14px] text-mute">Or switch city without studying</p><div class="mt-2 flex flex-wrap gap-2">${Object.entries(CITIES).filter(([k]) => k !== cityId).map(([k, c]) => `<button class="tw-o" data-hub="fly" data-v="${k}" ${dis}>${c.name}</button>`).join('')}</div></div>`)
     + sec('Weather and season', `<div class="grid grid-cols-2 gap-2"><label class="text-[13px] text-mute">Season<select class="tw-sel mt-1" data-clim="season">${opt(SEASONS, f.season)}</select></label><label class="text-[13px] text-mute">Weather<select class="tw-sel mt-1" data-clim="weather">${opt(WEATHERS, f.weather)}</select></label></div><p class="mt-1.5 text-[13px] text-mute">Now: ${now.weather} in ${now.season}.</p>`)
     ;
 }
@@ -5518,18 +5561,185 @@ function metroRide(i) {
   trip(`<div class="tw-ride"><p class="text-[14px] text-mute">Metro to ${name}</p>${c ? `<p class="mt-2 text-[18px] font-semibold">${esc(c.f)}</p><p class="mt-2 text-leaf" data-ans hidden>${esc(c.b)}</p><button class="btn btn-s btn-sm mt-3" data-hub="flip">Show the answer</button>` : '<p class="mt-2 text-[18px] font-semibold">Doors closing.</p>'}<button class="btn btn-p btn-sm mt-3 ml-2" data-hub="getoff">Get off</button></div>`);
   twBox.dataset.stop = `${x},${z}`;
 }
-function cityTo(dest) { const f = F(); f.city = dest; f.sky = CITIES[dest].sky; f.weather = 'auto'; f.season = 'auto'; f.flight = null; f.seat = null; save(); location.hash = 'town'; location.reload(); }
-const cabin = (dest, sub) => `<div class="tw-window"><i></i><i></i><i></i><b>✈</b></div><p class="mt-4 text-[20px] font-bold">Rev Airlines to ${CITIES[dest].name}</p>${sub}`;
-function fly(dest, study) {
-  openTown(''); const f = F();
-  if (!study) { trip(cabin(dest, '<p class="mt-1 text-mute">Boarding now. Landing in a few seconds.</p>'), 'sky'); tripTimer = setTimeout(() => cityTo(dest), 4500); return; }
-  f.flight = dest; f.seat = 'airport'; save(); timer.start(); flightCheck();
+/* ---------- Rev Airlines: buy a ticket, check in, board, and study until you land ----------
+   A ticket lives in S.focus.ticket: { no, dest, len, rest, gate, seat, cls, view, fare, topic, checked }. */
+const ROUTES = [[108, 'maple', 15, 3, 'C2'], [214, 'summit', 25, 5, 'C6'], [326, 'neon', 30, 5, 'C9'], [417, 'maple', 45, 10, 'C12'], [552, 'summit', 50, 10, 'C3'], [638, 'neon', 60, 10, 'C14'], [741, 'maple', 75, 15, 'C5'], [866, 'summit', 90, 15, 'C8']];
+const flights = () => ROUTES.map(([no, dest, len, rest, gate]) => ({ no, dest: dest === cityId ? 'miami' : dest, len, rest, gate }));
+const FARES = { e: ['Economy', 5], p: ['Premium', 15], f: ['First', 40] }, VIEWS = { day: 'Blue sky', sunset: 'Sunset', night: 'Stars' };
+const fareOf = c => c === 'e' && S.coins < 5 ? 0 : FARES[c][1];
+const seatCls = s => +s.match(/\d+/)[0] < 3 ? 'f' : +s.match(/\d+/)[0] < 6 ? 'p' : 'e', SEATS = { f: ['A', 'B'], p: ['A', 'B', 'C', 'D'], e: ['A', 'B', 'C', 'D', 'E', 'F'] };
+const isWindow = s => { const l = SEATS[seatCls(s)]; return [l[0], l.at(-1)].includes(s.slice(-1)); }, seatTaken = (no, s) => parseInt(hashOf(no + s + today()).slice(0, 5), 36) % 10 < 4;
+const AIR_I = { phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2', chat: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', game: 'M7 8h10a4 4 0 0 1 4 4v2a3 3 0 0 1-5.500 1.700L14 14h-4l-1.500 1.700A3 3 0 0 1 3 14v-2a4 4 0 0 1 4-4zM8 10v3M6.500 11.500h3M16 11h.01' };
+const airIcon = (k, n = 26) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${AIR_I[k]}"/></svg>`;
+const AWAY = { phone: 'Phone', chat: 'Group chats', game: 'Games' };
+let air = { step: 'board', len: 'all', pick: null, seat: '', view: 'day', bag: [], busy: false };
+const dA = $('#dlgAir'), ticket = () => S.focus?.ticket || null, wait = ms => new Promise(r => setTimeout(r, calm() ? Math.min(ms, 60) : ms)), rvNo = t => `RV ${t.no}`;
+const move = (el, frames, o) => { const a = el?.animate(frames, { fill: 'both', ...o, duration: calm() ? 1 : o.duration, delay: calm() ? 0 : o.delay || 0 }); return a ? a.finished.catch(() => {}) : Promise.resolve(); };
+const beep = (...hz) => { if (F().sound) { hear(); chime(hz); } };
+
+/* Split-flap letters: every cell rolls through the alphabet and stops on its own letter */
+const ROLL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const flap = (text, n, c = '') => `<span class="flap ${c}" aria-hidden="true">${[...String(text).toUpperCase().slice(0, n).padEnd(n)].map(x => `<i data-c="${esc(x)}">${esc(x)}</i>`).join('')}</span>`;
+let flapRun = 0;
+function rollFlaps() {
+  if (calm()) return; const id = ++flapRun, cells = $$('.fb button .flap', dA).filter(f => f.offsetWidth).flatMap((f, r) => [...f.children].map((e, i) => ({ e, to: e.dataset.c, n: 5 + (r >> 2) * 2 + i * .7 + Math.random() * 5 })));
+  let tick = 0, last = 0; const step = now => {
+    if (id !== flapRun || !dA.open) return; if (now - last > 48) { last = now; tick++; let on = 0; for (const c of cells) { if (c.done) continue; if (tick >= c.n) { c.done = 1; c.e.textContent = c.to; c.e.animate([{ transform: 'rotateX(-80deg)', filter: 'brightness(1.8)' }, { transform: 'none', filter: 'none' }], { duration: 170, easing: 'ease-out' }); } else { on++; c.e.textContent = ROLL[Math.random() * 36 | 0]; } } if (!on) return; }
+    requestAnimationFrame(step);
+  }; requestAnimationFrame(step);
 }
-/* Study on the flight: the cabin stays up until the focus round ends, then you land in the new city */
+
+const bars = seed => { let s = seed * 7919 % 2147483647, x = 0, o = ''; while (x < 200) { s = s * 16807 % 2147483647; const w = 1 + s % 4; o += `<rect x="${x}" width="${w}" height="50"/>`; x += w + 1 + (s >> 4) % 3; } return `<svg class="bars" viewBox="0 0 202 50" preserveAspectRatio="none" width="100%" aria-hidden="true">${o}</svg>`; };
+const passHTML = (t, ink = '') => `<div class="bp ${t.cls}"><div><p class="font-bold">Rev Airlines <span class="font-medium">${t.checked ? 'boarding pass' : 'ticket'}</span></p><p class="bp-to mt-2">${esc(CITIES[cityId].name)}<br>to ${esc(CITIES[t.dest].name)}</p><dl>${[['Flight', rvNo(t)], ['Gate', t.gate], ['Seat', t.seat], ['Study time', `${t.len} min`], ['Break', `${t.rest} min`]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${t.topic ? `<p class="mt-3 text-[15px]">Studying <b>${esc(t.topic)}</b></p>` : ''}${ink}</div><div class="bp-stub"><p class="text-[28px] font-bold leading-none">${t.seat}</p><p class="mt-1 text-[15px]">${FARES[t.cls][0]}</p>${bars(t.no * 31 + t.len)}<p class="mt-1 text-[13px]">${rvNo(t)}, gate ${t.gate}</p></div></div>`;
+
+function airShell(title, lead, body) {
+  const at = { board: 0, seat: 1, print: 1, checkin: 2, pass: 3, gate: 3 }[air.step];
+  dA.innerHTML = `<div class="ar"><div class="flex items-start justify-between gap-4"><div><h2 id="airT" tabindex="-1" class="h3 !text-[clamp(23px,3.4vw,32px)]">${title}</h2>${lead ? `<p class="mt-1 text-mute">${lead}</p>` : ''}</div>${closeX}</div>${at === undefined ? '' : `<ol class="ar-steps mt-5" aria-label="Your trip">${['Flight', 'Seat', 'Check-in', 'Board'].map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'on' : ''}" ${i === at ? 'aria-current="step"' : ''}>${s}</li>`).join('')}</ol>`}<div class="mt-5">${body}</div></div>`;
+  if (!dA.open) dA.showModal(); dA.scrollTop = 0; $('#airT').focus({ preventScroll: true });
+}
+const AIR = {
+  board() {
+    const fit = f => air.len === 'all' || (air.len === 's' ? f.len <= 30 : air.len === 'm' ? f.len > 30 && f.len <= 60 : f.len > 60), list = flights().filter(fit);
+    airShell('Pick your flight', 'Your flight time is your study time. You land when you’re done.', `<div class="flex flex-wrap gap-2" role="group" aria-label="Study time">${[['all', 'All flights'], ['s', 'Up to 30 min'], ['m', '45 to 60 min'], ['l', 'Over 60 min']].map(([k, l]) => `<button class="tw-o" data-air="len" data-v="${k}" aria-pressed="${air.len === k}">${l}</button>`).join('')}</div>
+      <div class="fb mt-4"><div class="fb-r fb-h" aria-hidden="true"><span>Flight</span><span>To</span><span>Study time</span><span>Gate</span></div>${list.map(f => `<button class="fb-r" data-air="flight" data-v="${f.no}" aria-label="Flight ${rvNo(f)} to ${CITIES[f.dest].name}, ${f.len} minutes of study, gate ${f.gate}">${flap(rvNo(f), 6)}${flap(CITIES[f.dest].name, 13, 'y')}${flap(f.len + ' MIN', 6, 'g')}${flap(f.gate, 3)}</button>`).join('')}</div>
+      <form class="mt-5 flex flex-wrap items-end gap-3" data-charter><p class="basis-full font-semibold">Or charter your own plane</p><label class="min-w-0 flex-1 basis-[170px] text-[15px] text-mute">Fly to<select class="tw-sel mt-1" name="dest">${Object.entries(CITIES).filter(([k]) => k !== cityId).map(([k, c]) => `<option value="${k}">${c.name}</option>`).join('')}</select></label><label class="basis-[130px] text-[15px] text-mute">Study minutes<input class="tw-sel mt-1" name="len" type="number" inputmode="numeric" min="5" max="90" required value="${clamp(F().len, 5, 90)}"></label><button class="btn btn-s">Choose a seat</button></form>
+      <div class="mt-5 flex flex-wrap gap-x-5">${(S.passport || []).length ? '<button class="au-link" data-air="passport">Open my passport</button>' : ''}<button class="au-link" data-air="lounge">No flight today? Go to the lounge</button></div>`);
+    rollFlaps();
+  },
+  seat() {
+    const f = air.pick, s = air.seat, c = s && seatCls(s), fare = c ? fareOf(c) : 0, short = c && S.coins < fare;
+    const row = n => { const k = n < 3 ? 'f' : n < 6 ? 'p' : 'e', l = SEATS[k], half = l.length / 2; return l.map((x, i) => { const id = n + x, no = seatTaken(f.no, id); return `${i === half ? `<b aria-hidden="true">${n}</b>` : ''}<button class="st ${k}" data-air="seat" data-v="${id}" aria-pressed="${id === s}" ${no ? 'disabled' : ''} aria-label="Seat ${id}, ${FARES[k][0]}, ${isWindow(id) ? 'window' : 'aisle side'}${no ? ', taken' : `, ${fareOf(k)} coins`}">${x}</button>`; }).join(''); };
+    airShell('Choose your seat', `${rvNo(f)} to ${CITIES[f.dest].name}, ${f.len} minutes of study`, `<div class="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]"><div class="cab">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `${{ 1: '<p class="cab-k">First, 40 coins</p>', 3: '<p class="cab-k">Premium, 15 coins</p>', 6: `<p class="cab-k">Economy, ${fareOf('e') ? '5 coins' : 'free standby'}</p>` }[n] || ''}<div class="cab-row">${row(n)}</div>`).join('')}</div>
+      <div class="md:sticky md:top-4"><div class="card p-5">${s ? `<p class="text-[40px] font-bold leading-none">${s}</p><p class="mt-1 text-mute">${FARES[c][0]}, ${isWindow(s) ? 'window seat' : 'aisle side'}</p><p class="mt-3 text-[15px]">${{ e: 'One window, with the sky of the day.', p: 'Two windows, and you pick the sky.', f: 'Three windows, and you pick the sky.' }[c]}</p>${c === 'e' ? '' : `<fieldset class="mt-4"><legend class="mb-2 text-[15px] font-semibold">Sky outside</legend><div class="flex flex-wrap gap-2">${Object.entries(VIEWS).map(([k, l]) => `<button class="tw-o" data-air="view" data-v="${k}" aria-pressed="${air.view === k}">${l}</button>`).join('')}</div></fieldset>`}<p class="mt-4 flex items-center justify-between"><span>Fare</span><b>${fare ? coins(fare) : 'Free standby'}</b></p><p class="flex items-center justify-between text-mute"><span>You have</span><span>${coins(S.coins)}</span></p><button class="btn btn-p mt-4 w-full" data-air="buy" ${short ? 'disabled' : ''}>${short ? `You need ${fare - S.coins} more coins` : 'Buy ticket'}</button>` : '<p class="font-semibold">Tap a seat on the plane</p><p class="mt-1 text-mute">Gray seats are taken. You earn a coin for every minute you study.</p>'}</div><button class="au-link mt-2" data-air="back">Back to flights</button></div></div>`);
+  },
+  print() {
+    const t = ticket(); airShell('Here’s your ticket', 'Next, drop your bag at check-in.', `<div class="slot" data-slot>${passHTML(t)}</div><div class="flex flex-wrap justify-center gap-3" data-after>${toDesk('Walk to check-in', 'walkdesk')}<button class="btn btn-s" data-air="desk">Check in here</button></div>`);
+  },
+  checkin() {
+    const t = ticket(), left = Object.keys(AWAY).filter(k => !air.bag.includes(k));
+    airShell('Check your distractions', `${rvNo(t)} to ${CITIES[t.dest].name}. Put each one in the bag. You get them back when you land.`, `<div class="belt" data-belt><div class="belt-b"></div><div class="case" data-case><span class="case-h"></span><div class="case-in" data-in>${air.bag.map(k => airIcon(k, 34)).join('')}</div><div class="case-lid" data-lid></div></div><div class="scan" data-scan><u>${air.bag.map(k => airIcon(k, 36)).join('')}</u><b></b></div></div>
+      <div class="mt-4 flex min-h-[48px] flex-wrap gap-2">${left.map(k => `<button class="btn btn-s gap-2" data-air="pack" data-v="${k}">${airIcon(k)}${AWAY[k]}</button>`).join('') || '<p class="self-center font-semibold text-leaf">All packed. Put the real ones out of reach too.</p>'}</div>
+      <label class="mt-4 block text-[15px]">What are you studying on this flight? (optional)<input class="tw-sel mt-1" data-topic maxlength="40" value="${esc(t.topic || '')}" placeholder="Chemistry, unit 4"></label><div class="mt-5 flex flex-wrap gap-3"><button class="btn btn-p" data-air="drop">Drop bag and check in</button><button class="btn btn-s" data-air="cancel">Cancel ticket</button></div>`);
+  },
+  pass() {
+    const t = ticket(); airShell('You’re checked in', `Gate ${t.gate} is in Concourse C. ${t.len} minutes of study, then a ${t.rest} minute break.`, `<div data-pass>${passHTML(t, '<span class="bp-ink" data-ink>Checked in</span>')}</div><div class="mt-6 flex flex-wrap justify-center gap-3">${toDesk(`Walk to gate ${t.gate}`, 'walkgate')}<button class="btn btn-s" data-air="board">Board now</button><button class="btn btn-s" data-air="cancel">Cancel ticket</button></div>`);
+  },
+  gate() { const t = ticket(); airShell(`Boarding at gate ${t.gate}`, 'Scanning your pass.', `<div class="relative py-3" data-gate>${passHTML(t)}<i class="absolute inset-y-0 left-0 w-1 rounded bg-[#FF3B30] shadow-[0_0_22px_6px_#FF3B30]" data-beam></i></div><p class="mt-4 min-h-7 text-center text-[19px] font-semibold text-leaf" role="status" data-ok></p>`); },
+  landed() {
+    const t = S.passport.at(-1); airShell(`Welcome to ${CITIES[t.dest].name}`, `You studied ${t.len} minutes${t.topic ? ` of ${esc(t.topic)}` : ''} on flight ${rvNo(t)}. Your passport got a stamp.`, `${stamps(6)}<div class="mt-5 flex flex-wrap gap-3"><button class="btn btn-p" data-act="close">${resting() ? 'Start my break' : 'Explore the city'}</button></div>`);
+    move($('.pp li', dA), [{ transform: 'scale(3.200)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: 500, easing: 'cubic-bezier(.3,0,.2,1)' });
+  },
+  passport() { const l = S.passport || [], m = l.reduce((n, x) => n + x.len, 0); airShell('Your passport', `${plural(l.length, 'flight')}, ${mins(m)} studied in the air.`, `${stamps(60)}<button class="btn btn-s mt-5" data-air="back">Back to flights</button>`); },
+};
+const toDesk = (label, k) => twGame && cityOn() ? `<button class="btn btn-p" data-air="${k}">${label}</button>` : '';
+const stamps = n => `<ul class="pp">${[...S.passport].reverse().slice(0, n).map((x, i) => `<li style="--k:${{ miami: '#B0442B', summit: '#1F5FA0', neon: '#8A2A86', maple: '#8A5200' }[x.dest]};--r:${[-5, 3, -2, 6, -7, 2][i % 6]}deg"><b>${CITIES[x.dest].name}</b><span>${rvNo(x)}<br>${x.len} min, ${nice(x.d)}</span></li>`).join('')}</ul>`;
+
+/* Opens at the step you're on. The desks and gates in the terminal call this */
+function openAir(step) {
+  if (trial || locked()) return locked() && twUi.say('You’re locked in until the timer ends.', '', 2600); if (twGame?.chase()) return twUi.say('Finish the chase first.', '', 2400);
+  const t = ticket(); if (S.welcome) { S.welcome = null; save(); drawFind(); } if (t && (!CITIES[t.dest] || t.dest === cityId)) { if (t.fare) pay(t.fare); S.focus.ticket = null; save(); }
+  const now = ticket(); air.run = (air.run || 0) + 1; air.busy = false; air.bag = []; air.step = step === 'passport' ? step : !now ? 'board' : !now.checked ? 'checkin' : 'pass';
+  if (twPanel) openTown(''); AIR[air.step](); if (step === 'gate' && now?.checked) boardPlane();
+}
+const airGo = step => { air.step = step; AIR[step](); };
+async function buyTicket() {
+  const f = air.pick, cls = seatCls(air.seat), fare = fareOf(cls); if (S.coins < fare) return; air.busy = true; if (fare) pay(-fare);
+  F().ticket = { ...f, seat: air.seat, cls, view: cls === 'e' ? { golden: 'sunset', day: 'day', night: 'night' }[F().sky || 'golden'] : air.view, fare, topic: '', checked: false }; save(); drawCoins(); airGo('print');
+  const el = $('[data-slot] .bp', dA); beep(660); await move(el, [{ transform: 'translateY(-102%)' }, { transform: 'translateY(-72%)', offset: .22 }, { transform: 'translateY(-72%)', offset: .3 }, { transform: 'translateY(-38%)', offset: .55 }, { transform: 'translateY(-38%)', offset: .62 }, { transform: 'translateY(18px)', offset: .94 }, { transform: 'translateY(14px)' }], { duration: 1900, easing: 'linear' }); beep(880, 1175); air.busy = false;
+}
+async function packBag(k, b) {
+  const from = b.getBoundingClientRect(), to = $('[data-case]', dA).getBoundingClientRect(), g = b.cloneNode(true); air.busy = true; b.style.visibility = 'hidden';
+  g.setAttribute('aria-hidden', 'true'); Object.assign(g.style, { position: 'fixed', zIndex: 9, margin: 0, left: from.left + 'px', top: from.top + 'px', width: from.width + 'px' }); dA.append(g);
+  const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2; await move(g, [{ transform: 'none' }, { transform: `translate(${dx * .55}px, ${dy - 70}px) scale(.9) rotate(-8deg)`, offset: .55 }, { transform: `translate(${dx}px, ${dy}px) scale(.3) rotate(14deg)`, opacity: .3 }], { duration: 460, easing: 'ease-in-out' });
+  g.remove(); air.busy = false; if (!dA.open || air.step !== 'checkin') return; const y = dA.scrollTop, topic = $('[data-topic]', dA).value; ticket().topic = topic.trim(); air.bag.push(k); beep(520); AIR.checkin(); dA.scrollTop = y; move($('[data-case]', dA), [{ transform: 'none' }, { transform: 'scale(1.060, .92)' }, { transform: 'none' }], { duration: 240 }); ($('[data-air=pack]', dA) || $('[data-air=drop]', dA)).focus({ preventScroll: true });
+}
+async function dropBag() {
+  const t = ticket(), q = s => $(s, dA), id = air.run; air.busy = true; t.topic = q('[data-topic]').value.trim().slice(0, 40); t.checked = true; save(); $$('button[data-air], input', dA).forEach(x => { x.disabled = true; }); dA.scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' });
+  await move(q('[data-lid]'), [{ transform: 'rotateX(118deg)' }, { transform: 'rotateX(0)' }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1.3)' });
+  if (id !== air.run) return; const belt = q('[data-belt]'), cs = q('[data-case]'), sc = q('[data-scan]'); if (!belt || !dA.open) { air.busy = false; return; } belt.classList.add('go'); const d = sc.offsetLeft + sc.offsetWidth / 2 - cs.offsetLeft - cs.offsetWidth / 2, out = belt.offsetWidth - cs.offsetLeft + 20;
+  await move(cs, [{ transform: 'none' }, { transform: `translateX(${d}px)` }], { duration: 1100, easing: 'ease-in-out' }); belt.classList.remove('go'); beep(740);
+  await move($('u', sc), [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1000 }); sc.classList.add('ok'); beep(988); belt.classList.add('go');
+  await move(cs, [{ transform: `translateX(${d}px)` }, { transform: `translateX(${out}px)` }], { duration: 800, easing: 'ease-in' }); if (id !== air.run) return; air.busy = false; if (!dA.open) return; airGo('pass');
+  await move(q('[data-pass]'), [{ transform: 'translateY(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+  move(q('[data-ink]'), [{ transform: 'scale(3)', opacity: 0 }, { transform: 'scale(.9)', opacity: 1, offset: .7 }, { transform: 'none', opacity: .88 }], { duration: 380, easing: 'cubic-bezier(.3,0,.2,1)' });
+}
+async function boardPlane() {
+  const id = air.run; air.busy = true; airGo('gate'); const q = s => $(s, dA), w = q('[data-gate]').offsetWidth; await move(q('[data-beam]'), [{ transform: 'none' }, { transform: `translateX(${w - 4}px)` }, { transform: 'none' }], { duration: 1300, easing: 'ease-in-out' });
+  if (id !== air.run) return; if (!dA.open) { air.busy = false; return; } q('[data-beam]').remove(); q('[data-ok]').textContent = `Seat ${ticket().seat}. Enjoy your flight.`; beep(784, 1047);
+  move(q('.bp-stub'), [{ transform: 'none' }, { transform: 'rotate(7deg) translate(12px, 6px)', offset: .35 }, { transform: 'translate(90px, 260px) rotate(38deg)', opacity: 0 }], { duration: 900, easing: 'ease-in' }); await wait(1300); if (id !== air.run) return; air.busy = false; if (!dA.open) return; closeDialogs(); takeOff();
+}
+function takeOff() {
+  const f = F(), t = f.ticket; if (!t?.checked || locked()) return; if (f.run?.phase === 'focus') bank(f.run.total - leftNow()); if (location.hash !== '#town') location.hash = 'town';
+  Object.assign(f, { run: null, len: t.len, rest: t.rest, custom: true, flight: t.dest, seat: 'airport' }); save(); openTown(''); timer.start(); flightCheck();
+}
+function cancelTicket() { const t = ticket(); if (!t) return; if (t.fare) pay(t.fare); S.focus.ticket = null; save(); drawCoins(); air.bag = []; airGo('board'); }
+const drawCoins = () => $$('[data-coins]').forEach(e => { e.textContent = S.coins; });
+dA.addEventListener('click', e => {
+  const b = e.target.closest('[data-air]'); if (!b || air.busy) return; const k = b.dataset.air, v = b.dataset.v, y = dA.scrollTop;
+  const again = s => { AIR[air.step](); dA.scrollTop = y; $(s, dA)?.focus({ preventScroll: true }); };
+  if (k === 'len') { air.len = v; again(`[data-air=len][data-v=${v}]`); }
+  if (k === 'flight') { air.pick = flights().find(f => f.no === +v); air.seat = ''; airGo('seat'); }
+  if (k === 'seat') { air.seat = v; again(`[data-air=seat][data-v="${v}"]`); if (matchMedia('(max-width: 767px)').matches) $('[data-air=buy]', dA).scrollIntoView({ block: 'end', behavior: calm() ? 'instant' : 'smooth' }); }
+  if (k === 'view') { air.view = v; again(`[data-air=view][data-v=${v}]`); }
+  if (k === 'back') airGo('board'); if (k === 'passport') airGo('passport'); if (k === 'buy') buyTicket(); if (k === 'desk') airGo('checkin'); if (k === 'cancel') cancelTicket();
+  if (k === 'pack') packBag(v, b); if (k === 'drop') dropBag(); if (k === 'board') boardPlane();
+  if (k === 'walkdesk' || k === 'walkgate') { closeDialogs(); twGame.guide(k === 'walkdesk' ? 57 : -24); }
+  if (k === 'lounge') { closeDialogs(); twGame?.guide(-47, true); }
+});
+dA.addEventListener('submit', e => { const f = e.target.closest('[data-charter]'); if (!f) return; e.preventDefault(); const len = clampMin(f.elements.len.value, 5, 90, 25); air.pick = { no: 700 + len, dest: f.elements.dest.value, len, rest: len >= 60 ? 15 : len >= 40 ? 10 : len >= 20 ? 5 : 3, gate: 'C1' }; air.seat = ''; airGo('seat'); });
+Object.assign(twUi, {
+  air: k => openAir(k === 'gate' ? 'gate' : ''),
+  airText: k => { const t = ticket(); return k === 'ticket' ? !t ? 'Buy a ticket' : t.checked ? '' : 'Check in for your flight' : k === 'desk' ? !t ? 'Buy a ticket' : t.checked ? '' : 'Drop your bag and check in' : t?.checked ? `Board flight ${rvNo(t)}` : ''; },
+  airStop: () => { const t = ticket(); return !t ? 88 : t.checked ? -24 : 57; },
+});
+
+/* The view from your seat. Takeoff takes 14 seconds, the descent starts 25 seconds before you land */
+const SKY = { day: ['#1F5FB5', '#8CC4EE', '#FFF0D2', '#FFFFFF'], sunset: ['#1A2557', '#B6557A', '#FFB469', '#FFD9C2'], night: ['#03061A', '#122250', '#33508A', '#8FA3CF'] };
+const ease01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+function flightArt(cv, t) {
+  const g = cv.getContext('2d'), c = SKY[t.view] || SKY.sunset, rnd = (() => { let s = 41; return () => (s = s * 16807 % 2147483647) / 2147483647; })();
+  const puff = document.createElement('canvas'); puff.width = 260; puff.height = 120; { const p = puff.getContext('2d'); for (let i = 0; i < 24; i++) { const x = 50 + rnd() * 160, y = 50 + rnd() * 34, r = 20 + rnd() * 28, a = p.createRadialGradient(x, y - 6, 2, x, y, r); a.addColorStop(0, c[3] + 'AA'); a.addColorStop(1, c[3] + '00'); p.fillStyle = a; p.fillRect(0, 0, 260, 120); } }
+  const clouds = Array.from({ length: 34 }, (_, i) => ({ x: rnd(), y: rnd(), k: i % 3 })).sort((a, b) => a.k - b.k), stars = Array.from({ length: 120 }, () => [rnd(), rnd() * .6, rnd() * 1.4 + .3]), lamps = Array.from({ length: 70 }, () => [rnd(), rnd(), rnd()]);
+  return (run, left, still) => {
+    const w = cv.width, h = cv.height; if (!w || !h) return; const up = ease01((run - 3) / 11), a = Math.min(up, ease01(left / 25)), s = run, low = 1 - a, night = t.view === 'night', hor = h * (.5 + .13 * a), tilt = (still ? 0 : Math.sin(s * .22) * .018) - (run > 3 && run < 16 ? Math.sin((run - 3) / 13 * Math.PI) * .13 : 0) + (left < 25 ? Math.sin(left / 25 * Math.PI) * .07 : 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.save(); g.translate(w / 2, h / 2); g.rotate(tilt); g.scale(1.25, 1.25); g.translate(-w / 2, -h / 2);
+    const sky = g.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, c[0]); sky.addColorStop(.65, c[1]); sky.addColorStop(1, c[2]); g.fillStyle = sky; g.fillRect(-w, -h, w * 3, h * 3);
+    if (night) { g.fillStyle = '#fff'; stars.forEach(([x, y, r]) => g.fillRect(x * w, y * hor, r * h / 400, r * h / 400)); }
+    const sx = w * (.24 + .3 * run / (run + left || 1)), sy = hor - h * (night ? .3 : t.view === 'sunset' ? .04 : .24), sr = h * .05, glow = g.createRadialGradient(sx, sy, sr * .4, sx, sy, h * .5); glow.addColorStop(0, night ? '#E6ECFFCC' : '#FFF6DCEE'); glow.addColorStop(.12, night ? '#B9C8F055' : '#FFDFA088'); glow.addColorStop(1, '#FFFFFF00'); g.fillStyle = glow; g.fillRect(-w, -h, w * 3, h * 3);
+    /* Ground: runway lights rush past, then fall away under the clouds */
+    const gy = hor + a * h * .2; g.fillStyle = night ? '#0A1220' : t.view === 'sunset' ? '#3A2C40' : '#47653F'; g.globalAlpha = 1 - a * .9; g.fillRect(-w, gy, w * 3, h * 2); lamps.forEach(([x, y, r], i) => { const d = .12 + y * y, v = (x * 2 - s * d * (run < 3 ? run * .35 + .1 : left < 3 ? left * .35 + .1 : 1.1) * (1 - a * .9)) % 2; g.fillStyle = i % 3 ? '#FFD892' : i % 2 ? '#7EE000' : '#FFFFFF'; const px = ((v + 2) % 2 - .5) * w, sz = (1 + d * 7) * h / 420; g.fillRect(px, gy + (d - .1) * h * .62, sz * (1 + low * 7 * d), sz); }); g.globalAlpha = 1;
+    clouds.forEach(({ x, y, k }) => { const z = [.35, .8, 1.9][k], cw = w * z * .42, px = ((x * 1.9 - s * [.006, .018, .06][k]) % 1.9 + 1.9) % 1.9 * w - w * .5, py = hor + h * ([.02, .12, .3][k] + y * [.06, .16, .34][k]) - low * h * (1.1 + y * .5); g.globalAlpha = [.75, .85, .6][k]; g.drawImage(puff, px, py - cw * .2, cw, cw * .42); }); g.globalAlpha = 1;
+    g.restore();
+    /* Wing with its lights */
+    g.save(); g.translate(w * .5, h * .5); g.rotate(still ? 0 : Math.sin(s * 1.7) * .004 * (1 + low * 3)); g.translate(-w * .5, -h * .5); const wy = h * .7, m = g.createLinearGradient(0, wy - h * .1, 0, wy + h * .24); m.addColorStop(0, night ? '#56627A' : '#E6ECEE'); m.addColorStop(1, night ? '#1D2535' : '#8C989F'); g.fillStyle = m; g.beginPath(); g.moveTo(w * 1.1, h * .8); g.lineTo(w * .36, wy - h * .02); g.lineTo(w * .31, wy - h * .012); g.lineTo(w * .4, wy + h * .05); g.lineTo(w * 1.1, h * 1.120); g.fill(); g.fillStyle = '#7EE000'; g.beginPath(); g.moveTo(w * .31, wy - h * .012); g.lineTo(w * .287, wy - h * .13); g.lineTo(w * .31, wy - h * .135); g.lineTo(w * .36, wy - h * .02); g.fill();
+    g.strokeStyle = 'rgba(20,28,32,.35)'; g.lineWidth = Math.max(1, h / 300); g.beginPath(); g.moveTo(w * .42, wy + h * .035); g.lineTo(w * 1.1, h * 1.020); g.stroke(); if (still || s % 1.4 < .12) { const q = g.createRadialGradient(w * .3, wy - h * .13, 0, w * .3, wy - h * .13, h * .07); q.addColorStop(0, '#FF6A5E'); q.addColorStop(1, '#FF3B3000'); g.fillStyle = q; g.fillRect(0, 0, w, h); } g.restore();
+    /* Cabin wall, cut out around the windows */
+    const n = Math.min({ e: 1, p: 2, f: 3 }[t.cls] || 1, Math.max(1, Math.floor(w / (h * .5)))), wh = h * .8, ww = Math.min(wh * .7, w * .88 / n), gap = Math.min(wh * .2, w * .05), x0 = (w - n * ww - (n - 1) * gap) / 2, y0 = h * .11, wall = g.createLinearGradient(0, 0, 0, h), hole = (i, o) => g.roundRect(x0 + i * (ww + gap) - o, y0 - o, ww + o * 2, wh + o * 2, (ww + o * 2) * .44);
+    wall.addColorStop(0, '#39413F'); wall.addColorStop(.5, '#2A302F'); wall.addColorStop(1, '#171B1B'); g.fillStyle = wall; g.beginPath(); g.rect(0, 0, w, h); for (let i = 0; i < n; i++) hole(i, 0); g.fill('evenodd'); for (let i = 0; i < n; i++) { g.lineWidth = h * .03; g.strokeStyle = '#59635F'; g.beginPath(); hole(i, h * .014); g.stroke(); g.lineWidth = h * .006; g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); hole(i, 0); g.stroke(); }
+  };
+}
+let flightOn = null;
+function cabinView(t) {
+  const el = document.createElement('div'); el.className = 'fl tw-trip-on'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', `Flight ${rvNo(t)} to ${CITIES[t.dest].name}`);
+  el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="fl-l"><span role="status" data-ph></span></div><div class="fl-i"><div><p class="text-[clamp(34px,6vw,54px)] font-bold leading-none tabular-nums" data-left></p><p class="mt-1 text-[15px] text-mute">until you land</p></div><div class="min-w-0"><svg viewBox="0 0 400 72" aria-hidden="true"><path d="M24 62 Q200 -22 376 62" fill="none" stroke="#3A443C" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path data-arc d="M24 62 Q200 -22 376 62" fill="none" stroke="#7EE000" stroke-width="4" pathLength="1" stroke-dasharray="0 2"/><circle cx="24" cy="62" r="6" fill="#F4F7F1"/><circle cx="376" cy="62" r="6" fill="#FFD24A"/><g data-plane><path d="M13 0 3-3-4-13h-4l4 10-8 .5-3-4h-3l2 6.500-2 6.500h3l3-4 8 .5-4 10h4L3 3z" fill="#F4F7F1"/></g></svg><p class="flex justify-between gap-3 text-[13px] text-mute"><span>${esc(CITIES[cityId].name)}</span><span>${esc(CITIES[t.dest].name)}</span></p></div><dl class="grid grid-cols-2 gap-x-6 text-[15px]"><dt class="text-mute">Altitude</dt><dd class="text-right font-semibold tabular-nums" data-alt></dd><dt class="text-mute">Speed</dt><dd class="text-right font-semibold tabular-nums" data-spd></dd><dt class="text-mute">Seat</dt><dd class="text-right font-semibold">${esc(t.seat)}</dd></dl></div>`;
+  twBox.append(el); const cv = $('canvas', el), draw = flightArt(cv, t), arc = $('[data-arc]', el), plane = $('[data-plane]', el), len = arc.getTotalLength(), set = (s, v) => { const e = $(s, el); if (e.textContent !== v) e.textContent = v; }; let last = -1e9;
+  const frame = now => {
+    if (!el.isConnected || flightOn !== el) return; requestAnimationFrame(frame); const r = F().run; if (!r?.ends || now - last < (calm() ? 1000 : 32)) return; last = now; const left = Math.max(0, (r.ends - Date.now()) / 1000), run = r.total - left, k = clamp(run / r.total, 0, 1);
+    const q = Math.min(1.500, devicePixelRatio || 1), w = Math.round(cv.clientWidth * q), h = Math.round(cv.clientHeight * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw(run, left, calm());
+    const p = arc.getPointAtLength(len * k), b = arc.getPointAtLength(Math.min(len, len * k + 2)), o = arc.getPointAtLength(Math.max(0, len * k - 2)); plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y - o.y, b.x - o.x) * 57.3})`); arc.setAttribute('stroke-dasharray', `${k} 2`);
+    const a = Math.min(ease01((run - 3) / 11), ease01(left / 25)), cruise = Math.min(run / 60, left / 60, 1); set('[data-alt]', `${(Math.round(a * (9000 + 27000 * Math.max(0, cruise)) / 100) * 100).toLocaleString()} ft`); set('[data-spd]', `${Math.round(Math.min(run / 3, 1, Math.max(.1, left / 3)) * 160 + a * 400)} mph`);
+    set('[data-ph]', run < 3 ? 'Cleared for takeoff' : run < 16 ? `Climbing out of ${CITIES[cityId].name}` : left < 4 ? 'Touching down' : left < 60 ? 'Starting our descent. Finish your last thought.' : run < 60 ? 'Seatbelt sign is on. Time to study.' : t.topic ? `Studying ${t.topic}` : 'Cruising. Keep going.');
+  }; flightOn = el; requestAnimationFrame(frame); showTime(); twGame?.stop();
+}
+function cityTo(dest) { const f = F(); f.city = dest; f.sky = CITIES[dest].sky; f.weather = 'auto'; f.season = 'auto'; f.flight = null; f.seat = null; save(); location.hash = 'town'; location.reload(); }
+/* The cabin stays up until the focus round ends, then you land in the new city with a stamp in your passport */
+let landing = false;
 function flightCheck() {
-  const f = S.focus, dest = f?.flight; if (!dest || !twBox?.isConnected) return;
-  const r = f.run; if (r?.phase === 'focus') { if (!twBox.querySelector('.tw-trip.study')) trip(cabin(dest, `<p class="mt-2 text-[44px] font-bold leading-none tabular-nums" data-left>${clock(leftNow())}</p><p class="mt-2 text-mute">Seatbelt sign is on. Study until you land.</p>`), 'sky study'); return; }
-  cityTo(dest);
+  const f = S.focus; if (!f || trial || landing) return;
+  if (f.landed && page === 'town' && !$('dialog[open]') && !locked() && S.passport?.length) { f.landed = false; save(); air.step = 'landed'; AIR.landed(); return; }
+  const dest = f.flight; if (!dest || !twBox?.isConnected) return; const t = f.ticket || { no: 214, dest, len: Math.round((f.run?.total || 1500) / 60), rest: f.rest, gate: 'C6', seat: '7A', cls: 'e', view: 'sunset' };
+  if (f.run?.phase === 'focus') { if (flightOn?.parentNode !== twBox) cabinView(t); return; }
+  landing = true; S.passport = [...(S.passport || []), { no: t.no, dest, len: t.len, topic: t.topic || '', d: today() }].slice(-60); f.ticket = null; f.landed = true; cityTo(dest);
 }
 setInterval(flightCheck, 1000);
 function hubClick(d, b) {
@@ -5541,7 +5751,7 @@ function hubClick(d, b) {
   if (locked()) return;
   if (k === 'ride') { openTown(''); twGame?.setRide(d.v); twUi.say(d.v === 'boat' ? 'Casting off from the Marina.' : `On the ${RIDES[d.v].name.toLowerCase()}.`, '', 2200); }
   if (k === 'metro') metroRide(+d.v);
-  if (k === 'fly' || k === 'flystudy') fly(d.v, k === 'flystudy');
+  if (k === 'fly') cityTo(d.v); if (k === 'air') openAir(); if (k === 'airport') { openTown(''); twGame?.guide(twUi.airStop()); }
   if (k === 'goevent') { openTown(''); twGame?.drive(placeById(eventNow().place)); }
   window.revRoomClick?.(k, d, b);
 }
