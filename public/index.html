@@ -59,6 +59,15 @@
   .lift { background: #1A1F1A; }
   @media (max-width: 640px) { .panel { border-radius: 24px; } }
 
+  /* Rev Man: his button, his speech card and the ring around what he is pointing at */
+  #rmBtn { position: fixed; right: 16px; bottom: 16px; z-index: 55; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #7EE000, 0 8px 24px rgba(0,0,0,.6); }
+  #rmBtn svg, .rm-face svg { display: block; width: 100%; height: 100%; } .rm-face { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; }
+  #rmShade { position: fixed; inset: 0; z-index: 70; } #rmShade.dim { background: rgba(0,0,0,.66); }
+  #rmRing { position: fixed; z-index: 71; border: 3px solid #7EE000; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(0,0,0,.66); pointer-events: none; }
+  #rmCard { position: fixed; z-index: 72; right: 16px; bottom: 16px; width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 18px; border-radius: 22px; background: #151915; box-shadow: 0 0 0 1px #323B32, 0 24px 60px rgba(0,0,0,.7); }
+  #rmCard.top { bottom: auto; top: 16px; }
+  @media (max-width: 640px) { #rmCard { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 14px; } #rmCard.top { top: 10px; } .rm-face { width: 48px; height: 48px; } #rmBtn { width: 52px; height: 52px; right: 10px; bottom: 10px; } }
+  #rmBtn[hidden], #rmShade[hidden], #rmRing[hidden], #rmCard[hidden], html:has(.tw.full) #rmBtn, html:has(.tw.chase) #rmBtn { display: none; }
   /* Logo lockup: the Redline rev counter, with REV to its right */
   [data-lockup] { display: inline-flex; align-items: center; gap: 14px; border-radius: 8px; color: #F4F7F1; }
   [data-lockup] svg { display: block; width: auto; flex: none; }
@@ -4827,7 +4836,8 @@ function drawFind() {
   const m = twBox.querySelector('[data-find-left]'); if (m && m.textContent !== t) m.textContent = t;
 }
 setInterval(() => {
-  const w = S.welcome; if (w && !trial && twGame && cityOn() && !document.hidden) { if (!w.ends) { w.ends = Date.now() + w.left * 1000; save(); } if (Date.now() >= w.ends) { takeSeat(); twUi.say('Time’s up, so Rev found you a seat. Your round has started.', 'Rev', 5200); } }
+  const w = S.welcome; if (w?.ends && rmOn()) { w.left = findClock(); w.ends = 0; save(); }
+  if (w && !trial && twGame && cityOn() && !document.hidden && !rmOn()) { if (!w.ends) { w.ends = Date.now() + w.left * 1000; save(); } if (Date.now() >= w.ends) { takeSeat(); twUi.say('Time’s up, so Rev found you a seat. Your round has started.', 'Rev', 5200); } }
   drawFind();
 }, 400);
 /* One thing to do at the desk: your own to-do first, then the plan */
@@ -6178,13 +6188,138 @@ PAGES.account = () => pageHead('Account', 'Your sign-in, limits and saved progre
       ${limitsSection()}
       <section class="mt-10"><h2 class="h3">Your data</h2><p class="mb-4 mt-1 max-w-[60ch] text-mute">Rev saves your minutes, Revs and city in this browser. With an account the same is saved online, and deleting the account removes it.</p><button class="btn btn-s" data-act="erase">${confirmErase ? 'Tap again to erase everything' : 'Erase my progress'}</button></section>`;
 
+/* ---------- Rev Man: the guide with step-by-step tutorials ----------
+   Raise RM_VERSION and rewrite TOURS.news when an update ships: everyone who has finished a tour is offered it once. */
+const RM_VERSION = 1;
+const REVMAN = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#1D2A12"/>
+<path d="M24 120c2-22 17-31 36-31s34 9 36 31z" fill="#7EE000"/><path d="M52 90h16l-8 16z" fill="#0A0D0A"/><path d="M60 101v19" stroke="#0A0D0A" stroke-width="3"/>
+<ellipse cx="60" cy="64" rx="27" ry="28" fill="#C98B62"/><circle cx="50" cy="65" r="4.5" fill="#17130F"/><circle cx="70" cy="65" r="4.5" fill="#17130F"/><circle cx="51.6" cy="63.4" r="1.5" fill="#fff"/><circle cx="71.6" cy="63.4" r="1.5" fill="#fff"/>
+<path d="M48 77q12 11 24 0" fill="none" stroke="#17130F" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M27 63C24 32 40 17 60 17s36 15 33 46c-6-12-16-17-33-17s-27 5-33 17z" fill="#7EE000"/><path d="M31 51c6-9 16-12 29-12s23 3 29 12" fill="none" stroke="#0A0D0A" stroke-width="6" stroke-linecap="round"/>
+<path d="M46 31a17 17 0 0 1 22-3" fill="none" stroke="#F4F7F1" stroke-width="4" stroke-linecap="round"/><path d="M71 29a17 17 0 0 1 6 8" fill="none" stroke="#FF3B1D" stroke-width="4" stroke-linecap="round"/><path d="M60 37l9-8" stroke="#F4F7F1" stroke-width="3" stroke-linecap="round"/>
+<rect x="22" y="58" width="9" height="18" rx="4.5" fill="#0A0D0A"/><rect x="89" y="58" width="9" height="18" rx="4.5" fill="#0A0D0A"/></svg>`;
+const step = (page, el, title, text) => ({ page, el, title, text });
+const TOURS = {
+  start: { name: 'The quick tour', steps: [
+    step('town', '#townSlot', 'This is Rev City', 'You study in here. Drive to a spot, sit down, and your seat holds until the round ends.'),
+    step('town', '.tw [data-tw=map]', 'Pick a place', 'Open the map to choose a café, the library, the beach and more. Then choose how to get there.'),
+    step('town', '#timerCard', 'Your timer', 'Set how long you study and how long your break is. Start it when you’re at your seat.'),
+    step('town', '.tw [data-tw=me]', 'Make it yours', 'Change your character here, and your car with the button next to it.'),
+    step('town', '.tw [data-tw=hub]', 'The City button', 'Events, rides, flights and other cities are in here.'),
+    step('town', '#side a[href="#shop"]', 'The Shop', 'Every minute you study earns 1 Rev. Spend your Revs in the Shop.'),
+    step('town', '#side a[href="#account"]', 'Your account', 'Sign up to keep your progress on every device and to study with friends.'),
+  ] },
+  round: { name: 'My first study round', steps: [
+    step('town', '.tw [data-tw=map]', '1. Choose a spot', 'Open the map and tap a place. Pick your ride, or walk there.'),
+    step('town', '#townSlot', '2. Sit down', 'Walk to a free seat and press E, or tap the button that appears.'),
+    step('town', '#townSlot', '3. Choose how', 'On your own, with friends or in public. Then pick your study and break minutes.'),
+    step('town', '#timerCard', '4. Lock in', 'Start focus. You can’t get up until the timer ends, then your break begins.'),
+  ] },
+  friends: { name: 'Study with friends', steps: [
+    step('town', '#townSlot', 'Sit first', 'Take a seat, then choose who you’re studying with.'),
+    step('account', '#appMain section', 'You need an account', 'Rooms with other people need a free account. Sign up or log in here.'),
+    step('town', '#townSlot', 'With friends', 'Make a private room and send your friends the code. One start button runs the round for everyone.'),
+    step('town', '#townSlot', 'In public', 'Join the room at your spot. Everyone gets a made-up name and preset messages, so nobody can type at you.'),
+  ] },
+  shop: { name: 'Revs, the Shop and Plus', steps: [
+    step('shop', '#balance', 'Your Revs', '1 minute of a finished round earns 1 Rev. Some spots pay a bonus.'),
+    step('shop', '#appMain [aria-labelledby=plusT]', 'Free or Plus', 'Plus unlocks every standard item and some Plus-only looks. Trying it costs nothing while payments are off.'),
+    step('shop', '#appMain [aria-labelledby=packT]', 'Money packs', 'These show planned prices. Nothing can be bought yet.'),
+    step('shop', '#appMain section:nth-of-type(3)', 'Spend them', 'Tap Buy to get an item and put it on straight away.'),
+  ] },
+  breaks: { name: 'Breaks and the chase', steps: [
+    step('town', '#timerCard', 'Break time', 'When your round ends the break starts. Stand up, drink some water or walk around.'),
+    step('town', '.tw [data-tw=car]', 'The police chase', 'On a break you can take your car out and outrun the Rev Police. The longer you last, the more stars.'),
+    step('account', '#appMain section:nth-of-type(2)', 'Limits', 'Cap how many chases you get, and set a bedtime.'),
+  ] },
+  flights: { name: 'Flights from Rev Intl', steps: [
+    step('town', '.tw [data-tw=hub]', 'Find the airport', 'Open City to see the flights, or travel to Rev Intl Airport from the map.'),
+    step('town', '#townSlot', 'Get a ticket', 'Choose a flight at the ticketing hall, pick a seat, and pay with Revs. Then check in and board.'),
+    step('town', '#townSlot', 'Study on board', 'The flight is your study round. Land when it ends.'),
+  ] },
+  news: { name: 'What’s new', steps: [
+    step('town', '[data-lockup]', 'A new logo', 'Rev has a new look: the Redline rev counter.'),
+    step('town', '#side a[href="#shop"]', 'Revs and the Shop', 'Coins are now Revs, and there’s a Shop with a lot more to get.'),
+    step('shop', '#appMain [aria-labelledby=plusT]', 'Rev Plus', 'A paid plan is on the way. You can try it free for now.'),
+    step('town', '.tw [data-tw=hub]', 'Study flights', 'Rev Intl Airport now has ticketing, check-in and flights you study on.'),
+    step('town', '#rmBtn', 'And me', 'Tap me any time for a step-by-step tutorial.'),
+  ] },
+};
+let rm = null, rmLater = false;
+const rmOn = () => !!rm;
+const rmPending = () => !S.tour?.done ? S.tour?.kind || 'start' : (S.tour.news || 0) < RM_VERSION ? 'news' : null;
+const rmSeen = () => { S.tour = { ...S.tour, done: true, news: RM_VERSION }; save(); };
+const rmBusy = () => locked() || focusing() || !!twGame?.chase() || !!document.querySelector('dialog[open]');
+const rmRoot = document.createElement('div');
+rmRoot.innerHTML = `<button id="rmBtn" type="button" aria-label="Ask Rev Man for a tutorial" title="Ask Rev Man">${REVMAN}</button>
+  <div id="rmShade" hidden></div><div id="rmRing" hidden aria-hidden="true"></div>
+  <div id="rmCard" role="dialog" aria-labelledby="rmT" aria-describedby="rmX" hidden></div>`;
+document.body.append(rmRoot);
+const rmq = id => document.getElementById(id);
+function rmShow(title, text, buttons, { shade = false, extra = '' } = {}) {
+  const c = rmq('rmCard'); c.hidden = false; rmq('rmShade').hidden = !shade; rmq('rmBtn').hidden = true;
+  c.innerHTML = `<div class="flex items-start gap-4"><span class="rm-face">${REVMAN}</span><div class="min-w-0 flex-1"><p class="text-[13px] font-semibold text-leaf">Rev Man</p><h2 id="rmT" class="text-[20px] font-bold leading-tight">${title}</h2><p id="rmX" class="mt-1.5 text-[15px] text-[#C9D1CA]">${text}</p></div></div>${extra}<div class="mt-4 flex flex-wrap items-center justify-end gap-2">${buttons}</div>`;
+  (c.querySelector('[data-rm-main]') || c.querySelector('button'))?.focus({ preventScroll: true });
+}
+const rmBtnHTML = (act, label, main) => `<button type="button" class="btn ${main ? 'btn-p' : 'btn-s'} btn-sm" data-rm="${act}" ${main ? 'data-rm-main' : ''}>${label}</button>`;
+function rmHide() { rm = null; ['rmCard', 'rmShade', 'rmRing'].forEach(i => { rmq(i).hidden = true; }); rmq('rmCard').classList.remove('top'); rmq('rmBtn').hidden = false; }
+function rmOffer() {
+  const k = rmPending(); if (!k || rm || !rmq('rmCard').hidden || rmBusy() || page === 'account') return;
+  if (k === 'news') return rmShow('Rev got an update', 'Want me to walk you through what’s new?', rmBtnHTML('skip', 'Skip') + rmBtnHTML('go-news', 'Show me', true));
+  if (page === 'landing') { if (!rmLater) rmShow('Hi, I’m Rev Man', 'New here? I can show you around Rev City, one step at a time.', rmBtnHTML('later', 'Not now') + rmBtnHTML('go-start', 'Show me around', true)); return; }
+  rmShow('Hi, I’m Rev Man', 'Want a quick tour? It takes seven short steps.', rmBtnHTML('skip', 'Skip') + rmBtnHTML('go-start', 'Show me around', true));
+}
+function rmMenu() {
+  rmShow('What should I show you?', 'Pick one and I’ll take you through it.', rmBtnHTML('close', 'Close'), { extra: `<div class="mt-3 grid gap-2">${Object.entries(TOURS).map(([k, t]) => `<button type="button" class="btn btn-s btn-sm !justify-start" data-rm="go-${k}">${t.name}</button>`).join('')}</div>` });
+}
+function rmStart(key) { if (rmBusy()) return rmShow('Finish your round first', 'I’ll show you when you’re on a break.', rmBtnHTML('close', 'OK', true)); rm = { key, i: 0 }; rmStep(); }
+async function rmStep() {
+  const now = rm, list = TOURS[now.key].steps, s = list[now.i];
+  if (page !== s.page) location.hash = s.page;
+  rmShow(s.title, s.text, `<span class="mr-auto text-[14px] text-mute">Step ${now.i + 1} of ${list.length}</span>` + rmBtnHTML('end', 'Skip') + (now.i ? rmBtnHTML('back', 'Back') : '') + rmBtnHTML('next', now.i === list.length - 1 ? 'Done' : 'Next', true), { shade: true });
+  rmq('rmRing').hidden = true; rmq('rmShade').classList.add('dim'); if (s.el === '#rmBtn') rmq('rmBtn').hidden = false;
+  /* the page, and the city inside it, may take a moment to draw */
+  let el = null;
+  for (let n = 0; n < 30 && rm === now && list[now.i] === s; n++) { el = page === s.page ? [...document.querySelectorAll(s.el)].find(e => e.offsetWidth) : null; if (el) break; await new Promise(r => setTimeout(r, 200)); }
+  if (!el || rm !== now || list[now.i] !== s) return;
+  el.scrollIntoView({ block: el.offsetHeight > innerHeight * .6 ? 'start' : 'center', behavior: 'instant' });
+  now.el = el; rmPlace();
+}
+function rmPlace() {
+  if (!rm?.el) return; if (!rm.el.isConnected) rm.el = [...document.querySelectorAll(TOURS[rm.key].steps[rm.i].el)].find(e => e.offsetWidth);
+  const ring = rmq('rmRing'), card = rmq('rmCard'); if (!rm.el) { ring.hidden = true; rmq('rmShade').classList.add('dim'); return; }
+  const r = rm.el.getBoundingClientRect(), top = Math.max(4, r.top - 6), bottom = Math.min(innerHeight - 4, r.bottom + 6);
+  Object.assign(ring.style, { left: Math.max(4, r.left - 6) + 'px', top: top + 'px', width: Math.min(innerWidth - 8, r.width + 12) + 'px', height: Math.max(0, bottom - top) + 'px' });
+  ring.hidden = false; rmq('rmShade').classList.remove('dim');
+  /* keep the card off the thing it is pointing at */
+  const h = card.offsetHeight; card.classList.toggle('top', r.bottom > innerHeight - h - 24 && r.top > innerHeight - r.bottom);
+}
+addEventListener('resize', rmPlace); addEventListener('scroll', rmPlace, { passive: true });
+setInterval(() => { if (rm) rmPlace(); }, 300);
+rmRoot.addEventListener('click', e => {
+  if (e.target.closest('#rmBtn')) return rmMenu();
+  const b = e.target.closest('[data-rm]'); if (!b) return; const a = b.dataset.rm;
+  if (a.startsWith('go-')) return rmStart(a.slice(3));
+  if (a === 'next') { if (rm.i < TOURS[rm.key].steps.length - 1) { rm.i++; rm.el = null; return rmStep(); } rmSeen(); return rmHide(); }
+  if (a === 'back') { rm.i--; rm.el = null; return rmStep(); }
+  if (a === 'later') rmLater = true; else if (a === 'skip' || a === 'end') rmSeen();
+  rmHide();
+});
+addEventListener('keydown', e => { if (e.key !== 'Escape' || rmq('rmCard').hidden || document.querySelector('dialog[open]')) return; e.stopPropagation(); if (rm || page !== 'landing') rmSeen(); else rmLater = true; rmHide(); }, true);
+/* Offer a tour when someone arrives; put an offer away if they go somewhere else or start working */
+function rmCheck() { if (!rm && !rmq('rmCard').hidden) rmHide(); setTimeout(rmOffer, 600); }
+addEventListener('hashchange', rmCheck);
+setInterval(() => { if (!rmq('rmCard').hidden && rmBusy()) rmHide(); }, 500);
+
 /* ---------- Boot ---------- */
 $('#landPlans').innerHTML = planCards();
 unlockStart(); S.missed = S.missed.filter(id => { try { return questionById(id); } catch (e) { return false; } });
 if (S.focus) Object.assign(S.focus, { job: null, topic: '', task: null });
 /* First visit: five minutes to find a spot */
+S.tour ||= { kind: S.visited ? 'news' : 'start', done: false };
 if (!S.visited) { S.visited = 1; if (!S.focus?.run) S.welcome = { left: 300 }; save(); }
 route();
+rmCheck();
 
 </script>
 </body>
