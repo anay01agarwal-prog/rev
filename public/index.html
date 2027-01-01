@@ -155,6 +155,14 @@
   @media (prefers-reduced-motion: reduce) { .tw-window i { animation: none; left: 30px; } }
   .tw-said { padding: 1px 8px; border-radius: 99px; background: #7EE000; color: #0A0D0A; font-size: 12.5px; font-weight: 650; }
   .tw-sel.tw-min { width: 84px; }
+  #dlgLogin { width: min(460px, calc(100vw - 24px)); }
+  .au-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 15px; background: #1A1F1A; }
+  .au-tabs button { min-height: 44px; border-radius: 11px; color: #B4BDB5; font-weight: 600; } .au-tabs button[aria-pressed=true] { background: #2C332C; color: #F4F7F1; }
+  .au-or { display: flex; align-items: center; gap: 12px; color: #A6B0A8; font-size: 14px; } .au-or::before, .au-or::after { content: ''; flex: 1; height: 1px; background: #2C332C; }
+  .au-link { min-height: 44px; color: #9BEA3C; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .au-eye { position: absolute; right: 2px; bottom: 1px; min-height: 44px; padding: 0 12px; color: #B4BDB5; font-size: 14px; font-weight: 600; }
+  .au-who { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 46px; padding: 0 12px 0 6px; border-radius: 13px; font-weight: 600; } .au-who:hover { background: #1D221D; } .au-who span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .au-face { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #7EE000; color: #0A0F0D; font-size: 16px; font-weight: 700; }
   .tools { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
   .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 58px; padding: 8px 2px; border-radius: 13px; background: #1A1F1A; color: #C9D1CA; font: 550 13px/1 var(--font-head); letter-spacing: -.01em; transition: background-color .15s, color .15s; }
   .tool:hover:not(:disabled) { background: #242A24; color: #F4F7F1; }
@@ -533,9 +541,10 @@
 
 <!-- ==================== STUDENT DASHBOARD ==================== -->
 <div id="view-app" hidden class="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-  <aside class="sticky top-0 z-40 bg-fog/90 backdrop-blur-xl lg:h-dvh">
-    <div class="px-5 pt-3 lg:px-6 lg:pb-5 lg:pt-6"><a href="#home" aria-label="Rev home" data-lockup></a></div>
+  <aside class="sticky top-0 z-40 bg-fog/90 backdrop-blur-xl lg:flex lg:h-dvh lg:flex-col">
+    <div class="flex items-center justify-between gap-3 px-5 pt-3 lg:px-6 lg:pb-5 lg:pt-6"><a href="#home" aria-label="Rev home" data-lockup></a><div class="flex min-w-0 items-center gap-2 lg:hidden" data-acct="top"></div></div>
     <nav id="side" class="noscroll flex gap-1 overflow-x-auto px-3 py-2.5 lg:flex-col lg:overflow-visible lg:py-2" aria-label="Study app"></nav>
+    <div class="mt-auto hidden px-4 pb-5 lg:block" data-acct="side"></div>
   </aside>
   <main id="appMain" class="mx-auto w-full min-w-0 max-w-[1180px] px-4 py-6 sm:px-8 lg:py-8"></main>
 </div>
@@ -546,11 +555,7 @@
 <dialog id="dlgMake" class="!overflow-hidden" aria-label="Create a practice test"></dialog>
 <dialog id="dlgGuide" aria-label="Study guide"></dialog>
 <dialog id="dlgLogin" aria-labelledby="loginT">
-  <div class="p-7 sm:p-9">
-    <h2 id="loginT" class="h3 !text-[26px]">No plan on this device yet</h2>
-    <p class="mt-3 text-mute">Rev has no passwords. Your plan is saved in this browser, so Log In takes you straight back to it once you’ve built one.</p>
-    <div class="mt-7 flex flex-wrap gap-3"><button class="btn btn-p" data-act="start">Get started</button><button class="btn btn-s" data-act="close">Close</button></div>
-  </div>
+  <div class="p-7 sm:p-9"></div>
 </dialog>
 
 <script>
@@ -3745,7 +3750,7 @@ document.addEventListener('change', e => { const k = e.target.closest('#timerCar
 function drawApp(focus) {
   const from = shownScore; 
   $('#side').innerHTML = Object.entries(NAV).map(([k, n]) => `<a class="side-a" href="#${k}" ${k === page ? 'aria-current="page"' : ''}>${icon(k)}${esc(n)}${k === 'town' ? '<span data-mini hidden></span>' : ''}</a>`).join('');
-  $('#appMain').innerHTML = PAGES[page](); mountTown();
+  $('#appMain').innerHTML = PAGES[page](); mountTown(); paintAcct();
   
   if (focus) {
     scrollTo({ top: 0, behavior: 'instant' }); $('#appMain h1').focus({ preventScroll: true });
@@ -5451,7 +5456,7 @@ const ACT = {
   picktopics() { drawPicker(); },
   pickdone() { const fg = focusGroup(); if (fg.topics.every(t => pickSet.has(t.id))) { $('#pickErr').textContent = `Keep at least one unit in ${fg.name}. It’s your focus course.`; return; } S.plan.skip = [...pickSet]; planAhead(); if (location.hash === '#plan') route(); else location.hash = 'plan'; },
   city(b) { const id = typeof b === 'string' ? b : b?.dataset?.id, x = S.plan.sched?.find(x => x.key === id); if (x) loadJob(x); twPanel = ''; if (location.hash === '#town') route(); else location.hash = 'town'; if (twGame) queueMicrotask(() => { if (page === 'town') townPanel(); }); },
-  login() { if (S.plan) location.hash = 'town'; else openAuth('login'); },
+  login() { openAuth('login'); },
   close: closeDialogs,
   menu() { toggleMenu($('#menu').hidden); },
   faq(b) {
@@ -5728,30 +5733,34 @@ function hubClick(d, b) {
 /* ---------- Accounts and study rooms (Supabase) ---------- */
 const SB_URL = 'https://lxvhpcnysgcidhkeuhbc.supabase.co', SB_KEY = 'sb_publishable_6MjDFlqdVI4iVehiT_B32w_-iw2jph4', LIVE = 'rev.studyrev.workers.dev';
 const AUTH_KEY = 'rev-auth';
-let ACC = null, online = null, roomRows = [], roomNote = '', authMode = 'signup', confirmGone = false, lastPush = 0;
+let ACC = null, online = null, roomRows = [], roomNote = '', authMode = 'signup', authCfg = {}, authEmail = '', renewing = null, confirmGone = false, lastPush = 0;
 try { ACC = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
 const keepAcc = () => { try { ACC ? localStorage.setItem(AUTH_KEY, JSON.stringify(ACC)) : localStorage.removeItem(AUTH_KEY); } catch (e) {} };
 const hashOf = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = h * 33 ^ s.charCodeAt(i); return (h >>> 0).toString(36) + s.length; };
 
-async function sb(path, { method = 'GET', body, prefer, anon } = {}) {
+async function sb(path, { method = 'GET', body, prefer, anon, token } = {}) {
+  if (token) anon = true;
   if (!anon && ACC && Date.now() > ACC.until - 60000) await renew();
   const headers = { apikey: SB_KEY, 'Content-Type': 'application/json' };
   if (!anon && ACC) headers.Authorization = 'Bearer ' + ACC.token;
+  if (token) headers.Authorization = 'Bearer ' + token;
   if (prefer) headers.Prefer = prefer;
   let res; try { res = await fetch(SB_URL + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); } catch (e) { throw new Error('Can’t reach the account server. Check your connection.'); }
   const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
-  if (!res.ok) throw Object.assign(new Error(data?.msg || data?.message || data?.error_description || 'Something went wrong. Try again.'), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data?.msg || data?.message || data?.error_description || 'Something went wrong. Try again.'), { status: res.status, code: data?.error_code || data?.code });
   return data;
 }
-const session = d => ({ token: d.access_token, refresh: d.refresh_token, until: Date.now() + (d.expires_in || 3600) * 1000, id: d.user.id, email: d.user.email, name: d.user.user_metadata?.name || ACC?.name || d.user.email.split('@')[0], stamp: ACC?.id === d.user.id ? ACC.stamp : null, hash: ACC?.id === d.user.id ? ACC.hash : null });
-async function renew() {
-  try { ACC = session(await sb('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: ACC.refresh }, anon: true })); keepAcc(); }
-  catch (e) { if (e.status >= 400 && e.status < 500) { ACC = null; keepAcc(); } throw e; }
+const session = d => ({ token: d.access_token, refresh: d.refresh_token, until: Date.now() + (d.expires_in || 3600) * 1000, id: d.user.id, email: d.user.email, name: (ACC?.id === d.user.id && ACC.name) || d.user.user_metadata?.name || d.user.user_metadata?.full_name?.split(' ')[0] || 'Student', age: !!d.user.user_metadata?.age13, ready: ACC?.id === d.user.id && !!ACC.ready, stamp: ACC?.id === d.user.id ? ACC.stamp : null, hash: ACC?.id === d.user.id ? ACC.hash : null });
+function renew() { return renewing ||= renewNow().finally(() => { renewing = null; }); }
+async function renewNow() {
+  const was = ACC;
+  try { const d = await sb('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: was.refresh }, anon: true }); if (ACC !== was) return; ACC = session(d); keepAcc(); }
+  catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429 && ACC === was) { ACC = null; keepAcc(); roomRows = []; roomNote = 'You were logged out. Log in again to keep saving to your account.'; acctChanged(); } throw e; }
 }
 /* The preview inside Claude can't reach other hosts, so accounts only work on the live site */
 async function reachable() {
   if (online === true) return true;
-  try { await sb('/auth/v1/health', { anon: true }); online = true; } catch (e) { online = false; }
+  try { authCfg = await sb('/auth/v1/settings', { anon: true }) || {}; online = true; } catch (e) { online = false; }
   return online;
 }
 
@@ -5759,7 +5768,7 @@ async function reachable() {
 const planText = () => JSON.stringify(S);
 async function remoteSave() { return (await sb(`/rest/v1/rev_saves?select=data,updated_at&user_id=eq.${ACC.id}`))[0] || null; }
 async function pushSave() {
-  if (!ACC || trial) return;
+  if (!ACC?.ready || trial) return;
   const text = planText(), hash = hashOf(text); if (hash === ACC.hash) return;
   const stamp = new Date().toISOString(), body = { data: JSON.parse(text), updated_at: stamp };
   if (ACC.stamp) { const rows = await sb(`/rest/v1/rev_saves?user_id=eq.${ACC.id}&updated_at=eq.${encodeURIComponent(ACC.stamp)}`, { method: 'PATCH', body, prefer: 'return=representation' }); if (!rows.length) return settle(); ACC.stamp = rows[0].updated_at; }
@@ -5775,46 +5784,124 @@ async function settle() {
   if (r.updated_at === ACC.stamp) return pushSave();
   if (!used(S) || mine === ACC.hash) return takeRemote(r);
   if (!used(r.data)) return keepLocal(r);
-  accountDialog(`<h2 class="h3">Which progress should Rev keep?</h2><p class="mt-3 text-mute">Your account and this device are different. The one you don’t pick is replaced.</p><div class="mt-6 grid gap-3"><button class="btn btn-p" data-acc="useremote">Use my account’s (saved ${esc(new Date(r.updated_at).toLocaleString())})</button><button class="btn btn-s" data-acc="uselocal">Use this device’s</button></div>`);
+  accountDialog(`<h2 id="loginT" class="h3">Which progress should Rev keep?</h2><p class="mt-3 text-mute">Your account and this device are different. The one you don’t pick is replaced.</p><div class="mt-6 grid gap-3"><button class="btn btn-p" data-acc="useremote">Use my account’s (saved ${esc(new Date(r.updated_at).toLocaleString())})</button><button class="btn btn-s" data-acc="uselocal">Use this device’s</button></div>`);
   accountDialog.remote = r;
 }
 const used = d => !!d && (!!d.plan || Object.keys(d.focus?.log || {}).length > 0);
+const acctChanged = () => { if (page === 'account') redraw(); else paintAcct(); paintRooms(); };
+/* After any sign-in: find the Rev profile, or make one once we know the name and age */
 async function signedIn() {
   const have = await sb(`/rest/v1/rev_profiles?select=name&id=eq.${ACC.id}`);
-  if (have.length) ACC.name = have[0].name; else await sb('/rest/v1/rev_profiles', { method: 'POST', body: { id: ACC.id, name: (ACC.name || 'Student').slice(0, 24) } });
-  keepAcc(); closeDialogs(); await settle(); await loadRooms().catch(() => {}); await loadPublic().catch(() => {}); redraw();
+  if (have.length) ACC.name = have[0].name;
+  else if (ACC.age) await makeProfile(ACC.name);
+  else { keepAcc(); acctChanged(); return authForm('finish'); }
+  ACC.ready = true; roomNote = ''; keepAcc(); closeDialogs(); acctChanged(); await settle(); await loadRooms().catch(() => {}); await loadPublic().catch(() => {}); acctChanged();
 }
+const makeProfile = name => sb('/rest/v1/rev_profiles', { method: 'POST', body: { id: ACC.id, name: (name || 'Student').trim().slice(0, 24) || 'Student' } });
 
 /* ----- Sign up, log in, log out ----- */
 function accountDialog(html) { const d = $('#dlgLogin'); d.firstElementChild.innerHTML = html; if (!d.open) d.showModal(); }
-function authForm(msg = '') {
-  const up = authMode === 'signup';
-  accountDialog(`<h2 id="loginT" class="h3 !text-[26px]">${up ? 'Create your Rev account' : 'Log in to Rev'}</h2><p class="mt-2 text-mute">${up ? 'Keeps your progress on any device and opens study rooms with friends.' : 'Your progress comes with you.'}</p>
-    <form class="mt-5 grid gap-3" data-auth>${up ? '<label class="text-[14px]">First name or nickname<input class="tw-sel mt-1" name="name" maxlength="24" required autocomplete="nickname"></label>' : ''}<label class="text-[14px]">Email<input class="tw-sel mt-1" name="email" type="email" required autocomplete="email"></label><label class="text-[14px]">Password<input class="tw-sel mt-1" name="password" type="password" minlength="8" required autocomplete="${up ? 'new-password' : 'current-password'}"></label>
-    ${up ? '<label class="flex items-start gap-2 text-[14px]"><input type="checkbox" name="age" required class="mt-1"><span>I’m 13 or older. My progress is saved online to my account.</span></label>' : ''}
-    <p class="text-[14px] text-[#FF8A70]" role="alert">${esc(msg)}</p><button class="btn btn-p">${up ? 'Create account' : 'Log in'}</button></form>
-    <div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-s btn-sm" data-acc="flip">${up ? 'I have an account' : 'Create an account'}</button><button class="btn btn-s btn-sm" data-act="close">Close</button></div>`);
+const AUTH_ERR = {
+  invalid_credentials: 'That email and password don’t match. Check both, or reset your password.',
+  email_not_confirmed: 'Confirm your email first. Open the link we sent you.',
+  user_already_exists: 'That email already has an account. Log in instead.', email_exists: 'That email already has an account. Log in instead.',
+  weak_password: 'That password is too easy to guess. Use a longer one with a mix of letters and numbers.',
+  same_password: 'That’s already your password. Pick a different one.',
+  email_address_invalid: 'That email address doesn’t look right. Check it and try again.',
+  email_address_not_authorized: 'Rev can’t send email to that address yet, so this can’t go through.',
+  over_email_send_rate_limit: 'Too many emails sent. Wait an hour, then try again.', over_request_rate_limit: 'Too many tries. Wait a few minutes, then try again.',
+  signup_disabled: 'New accounts are paused right now.', reauthentication_needed: 'Log out, log back in, then change your password.',
+  otp_expired: 'That link has expired or was already used.', access_denied: 'Sign-in was cancelled.',
+};
+const authErr = e => AUTH_ERR[e.code] || (/already registered/i.test(e.message) ? AUTH_ERR.user_already_exists : e.message);
+const backHere = () => `redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+const field = (label, name, attrs, note = '') => `<label class="text-[15px]">${label}<input class="tw-sel mt-1" name="${name}" ${attrs}>${note ? `<span class="mt-1 block text-[14px] text-mute">${note}</span>` : ''}</label>`;
+const passField = (label, fresh) => `<div class="relative"><label class="text-[15px]">${label}<input class="tw-sel mt-1 !pr-20" name="password" type="password" required ${fresh ? 'minlength="8" autocomplete="new-password" placeholder="At least 8 characters"' : 'autocomplete="current-password"'}></label><button type="button" class="au-eye" data-acc="eye" aria-pressed="false" aria-label="Show password">Show</button></div>`;
+const AGE = '<label class="flex items-start gap-2.5 text-[15px]"><input type="checkbox" name="age" required class="mt-1 size-4 shrink-0 accent-[#7EE000]"><span>I’m 13 or older. My progress is saved online to my account.</span></label>';
+const GOOGLE = '<svg class="size-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.600-.1-3.100-.4-4.500H24v8.500h11.800c-.5 2.800-2.100 5.100-4.400 6.700v5.500h7.100c4.200-3.800 6.600-9.500 6.600-16.200z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.500-5.300l-7.100-5.500c-2 1.300-4.500 2.100-7.400 2.100-5.700 0-10.600-3.900-12.300-9.100H4.300v5.700C7.900 41.100 15.400 46 24 46z"/><path fill="#FBBC05" d="M11.700 28.200a13 13 0 0 1 0-8.400v-5.700H4.300a22 22 0 0 0 0 19.800z"/><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300C34.900 4.200 29.900 2 24 2 15.400 2 7.900 6.900 4.300 14.100l7.400 5.700c1.700-5.200 6.600-9 12.300-9z"/></svg>';
+/* Logging in can reload the page to bring in saved progress, so this waits for the reload if there is one */
+function passSaved() {
+  try { if (!ACC?.ready || !sessionStorage.getItem('rev-pass')) return; } catch (e) { return; }
+  setTimeout(() => { if ($('#dlgLogin').open && authMode !== 'newpass') return; sessionStorage.removeItem('rev-pass'); authNote('Password saved', 'Use it the next time you log in. Other devices were logged out.'); }, 400);
 }
+const FORMS = {
+  signup: () => ['Save your progress', 'One account keeps your coins, minutes and city on every device, and opens study rooms.', `${field('First name or nickname', 'name', 'maxlength="24" required autocomplete="nickname"', 'Friends in your private rooms see this.')}${field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`)}${passField('Password', true)}${AGE}`, 'Create account'],
+  login: () => ['Welcome back', '', `${field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`)}${passField('Password')}`, 'Log in', '<button type="button" class="au-link" data-acc="forgot">Forgot your password?</button>'],
+  forgot: () => ['Reset your password', 'Enter your email and we’ll send you a link to pick a new one.', field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`), 'Send the link', '<button type="button" class="au-link" data-acc="login">Back to log in</button>'],
+  newpass: () => ['Pick a new password', `For ${esc(ACC.email)}.`, passField('New password', true), 'Save password'],
+  finish: () => ['Finish your account', 'Two quick things before Rev saves your progress.', `${field('First name or nickname', 'name', `maxlength="24" required autocomplete="nickname" value="${esc(ACC.name === 'Student' ? '' : ACC.name)}"`, 'Friends in your private rooms see this.')}${AGE}`, 'Start using my account', '<button type="button" class="au-link" data-acc="unfinish">Cancel and log out</button>'],
+  rename: () => ['Change your name', '', field('First name or nickname', 'name', `maxlength="24" required autocomplete="nickname" value="${esc(ACC.name)}"`, 'Friends in your private rooms see this.'), 'Save name'],
+};
+function authForm(mode = authMode) {
+  authMode = mode; const [title, lead, fields, go, extra = ''] = FORMS[mode](), tabs = mode === 'signup' || mode === 'login';
+  accountDialog(`<div class="flex items-start justify-between gap-4"><h2 id="loginT" class="h3 !text-[26px]">${title}</h2>${mode === 'finish' ? '' : closeX}</div>${lead ? `<p class="mt-2 text-mute">${lead}</p>` : ''}
+    ${tabs ? `<div class="au-tabs mt-5"><button data-acc="signup" aria-pressed="${mode === 'signup'}">Sign up</button><button data-acc="login" aria-pressed="${mode === 'login'}">Log in</button></div>` : ''}
+    ${tabs && authCfg.external?.google ? `<button class="btn btn-s mt-4 w-full gap-3" data-acc="google">${GOOGLE}Continue with Google</button><p class="au-or mt-4">or use your email</p>` : ''}
+    <form class="mt-5 grid gap-4" data-auth="${mode}">${fields}<p class="text-[15px] text-[#FF8A70] empty:hidden" role="alert"></p><button class="btn btn-p w-full" data-go>${go}</button></form>${extra ? `<div class="mt-2 text-center">${extra}</div>` : ''}`);
+  const first = [...$('#dlgLogin').querySelectorAll('form input:not([type=checkbox])')]; (first.find(i => !i.value) || first[0])?.focus();
+}
+const authNote = (title, text, buttons = '') => accountDialog(`<div class="flex items-start justify-between gap-4"><h2 id="loginT" class="h3 !text-[26px]">${title}</h2>${closeX}</div><p class="mt-3 text-mute" role="status">${text}</p>${buttons ? `<div class="mt-6 flex flex-wrap gap-3">${buttons}</div>` : ''}`);
 async function openAuth(mode) {
-  authMode = mode || 'signup';
-  accountDialog('<p class="text-mute">Checking the account server…</p>');
-  if (await reachable()) return authForm();
-  accountDialog(`<h2 class="h3">Accounts work on the live site</h2><p class="mt-3 text-mute">This preview can’t reach the account server. Open <b>${LIVE}</b> to sign up or log in. Your progress here stays in this browser.</p><div class="mt-6 flex flex-wrap gap-3"><button class="btn btn-s" data-act="close">Close</button></div>`);
+  if (!online) authNote('One moment', 'Connecting to the account server…');
+  if (await reachable()) return authForm(mode || 'signup');
+  if (location.host === LIVE) return authNote('Can’t connect', 'Rev can’t reach the account server. Check your connection and try again. Your progress is safe in this browser.', `<button class="btn btn-p" data-acc="${mode || 'signup'}">Try again</button>`);
+  authNote('Accounts work on the live site', `This preview can’t reach the account server. Open <b>${LIVE}</b> to sign up or log in. Your progress here stays in this browser.`);
 }
+const checkInbox = () => authNote('Check your email', `If <b>${esc(authEmail)}</b> is new to Rev, a link is on its way. Open it to finish signing up. If you already have an account, log in instead.`, '<button class="btn btn-p" data-acc="login">Log in</button><button class="btn btn-s" data-acc="resend">Send it again</button>');
+const SUBMIT = {
+  async signup(v) {
+    const d = await sb('/auth/v1/signup?' + backHere(), { method: 'POST', anon: true, body: { email: v.email, password: v.password, data: { name: v.name.trim().slice(0, 24), age13: true } } });
+    if (!d.access_token) return checkInbox();
+    ACC = session(d); keepAcc(); await signedIn();
+  },
+  async login(v) { ACC = session(await sb('/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: { email: v.email, password: v.password } })); keepAcc(); await signedIn(); },
+  async forgot(v) {
+    await sb('/auth/v1/recover?' + backHere(), { method: 'POST', anon: true, body: { email: v.email } });
+    authNote('Check your email', `If <b>${esc(v.email)}</b> has a Rev account, a link to pick a new password is on its way.`, '<button class="btn btn-s" data-acc="login">Back to log in</button>');
+  },
+  async newpass(v) {
+    await sb('/auth/v1/user', { method: 'PUT', body: { password: v.password } });
+    await sb('/auth/v1/logout?scope=others', { method: 'POST' }).catch(() => {});
+    try { sessionStorage.setItem('rev-pass', '1'); } catch (e) {}
+    if (!ACC.ready) await signedIn();
+    passSaved();
+  },
+  async finish(v) { await makeProfile(v.name); await signedIn(); },
+  async rename(v) { const name = v.name.trim().slice(0, 24) || 'Student'; await sb(`/rest/v1/rev_profiles?id=eq.${ACC.id}`, { method: 'PATCH', body: { name } }); ACC.name = name; keepAcc(); closeDialogs(); await loadRooms().catch(() => {}); acctChanged(); },
+};
 document.addEventListener('submit', async e => {
   const form = e.target.closest('[data-auth]'); if (!form) return; e.preventDefault();
-  const v = Object.fromEntries(new FormData(form)), btn = form.querySelector('button'); btn.disabled = true;
-  try {
-    const up = authMode === 'signup';
-    const d = await sb(up ? `/auth/v1/signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}` : '/auth/v1/token?grant_type=password', { method: 'POST', anon: true, body: up ? { email: v.email, password: v.password, data: { name: v.name.trim().slice(0, 24) } } : { email: v.email, password: v.password } });
-    if (!d.access_token) return accountDialog(`<h2 class="h3">Check your email</h2><p class="mt-3 text-mute">Open the link we sent to ${esc(v.email)}, then log in.</p><div class="mt-6"><button class="btn btn-s" data-act="close">Close</button></div>`);
-    ACC = session(d); keepAcc(); await signedIn();
-  } catch (err) { btn.disabled = false; form.querySelector('[role=alert]').textContent = err.message; }
+  const v = Object.fromEntries(new FormData(form)), btn = form.querySelector('[data-go]'), note = form.querySelector('[role=alert]'), label = btn.textContent;
+  if (btn.disabled) return; if (v.email) authEmail = v.email = v.email.trim();
+  btn.disabled = true; btn.textContent = 'One moment…'; note.textContent = '';
+  try { await SUBMIT[form.dataset.auth](v); }
+  catch (err) {
+    note.textContent = authErr(err);
+    if (err.code === 'email_not_confirmed') note.insertAdjacentHTML('beforeend', ' <button type="button" class="au-link" data-acc="resend">Send it again</button>');
+  }
+  btn.disabled = false; btn.textContent = label;
+});
+/* Sign-up and log-in buttons, or your name, on every screen */
+function paintAcct() {
+  $$('[data-acct]').forEach(el => {
+    const side = el.dataset.acct === 'side';
+    el.innerHTML = ACC ? `<a class="au-who ${side ? '' : 'max-w-[46vw]'}" href="#account" aria-label="Your account, ${esc(ACC.name)}"><span class="au-face" aria-hidden="true">${esc([...ACC.name][0].toUpperCase())}</span><span>${esc(ACC.name)}</span></a>`
+      : side ? '<p class="mb-3 px-1 text-[14px] text-mute">Sign up to keep your coins and minutes on every device.</p><div class="grid gap-2"><button class="btn btn-p btn-sm w-full" data-acc="signup">Sign up</button><button class="btn btn-s btn-sm w-full" data-acc="login">Log in</button></div>'
+      : '<button class="btn btn-s btn-sm" data-acc="login">Log in</button><button class="btn btn-p btn-sm" data-acc="signup">Sign up</button>';
+  });
+}
+const forget = () => { ACC = null; keepAcc(); roomRows = []; confirmGone = false; };
+/* Another tab logged in or out: follow it, so two people's progress never mixes */
+addEventListener('storage', e => {
+  if (e.key !== AUTH_KEY) return; let now = null; try { now = JSON.parse(e.newValue || 'null'); } catch (err) {}
+  if (now?.id !== ACC?.id) { ACC = null; return location.reload(); }
+  ACC = now;
 });
 async function logOut() {
-  try { await pushSave(); } catch (e) { roomNote = 'Couldn’t save to your account, so you’re still logged in. Try again when you’re online.'; return redraw(); }
+  if (!ACC.ready) { await sb('/auth/v1/logout?scope=local', { method: 'POST' }).catch(() => {}); forget(); closeDialogs(); return acctChanged(); }
+  try { await pushSave(); } catch (e) { if (!ACC) return; roomNote = 'Couldn’t save to your account, so you’re still logged in. Try again when you’re online.'; return redraw(); }
   if (pubAt) { try { await sb('/rest/v1/rpc/rev_public_leave', { method: 'POST', body: {} }); } catch (e) {} pubAt = null; }
-  try { await sb('/auth/v1/logout', { method: 'POST' }); } catch (e) {}
+  try { await sb('/auth/v1/logout?scope=local', { method: 'POST' }); } catch (e) {}
   ACC = null; keepAcc(); localStorage.removeItem(KEY); location.hash = ''; location.reload();
 }
 
@@ -5872,6 +5959,7 @@ async function lockIn(spot, end, rest) {
 }
 function roomsInner(mode = '') {
   if (online === false) return `<p class="text-[14px] text-mute">Study rooms work on the live site, ${LIVE}.</p>`;
+  if (ACC && !ACC.ready) return '<button class="btn btn-p btn-sm" data-acc="finish">Finish your account</button>';
   if (!ACC) return '<p class="text-[14px] text-mute">Make an account to study with friends in a private room or join a public room.</p><button class="btn btn-p btn-sm mt-2" data-acc="signup">Create an account</button> <button class="btn btn-s btn-sm mt-2" data-acc="login">Log in</button>';
   const rooms = new Map(); roomRows.forEach(m => { if (!rooms.has(m.room_id)) rooms.set(m.room_id, { ...m.rev_rooms, people: [] }); rooms.get(m.room_id).people.push(m); });
   const person = m => { const p = placeById(m.place), me = m.user_id === ACC.id; return `<li class="flex items-center justify-between gap-3"><span><b>${esc(m.rev_profiles?.name || 'Student')}${me ? ' (you)' : ''}</b><span class="block text-[13px] text-mute">${studying(m) ? `Studying${p ? ' at ' + p.name : ''} until ${new Date(m.focus_until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : here(m) ? (p ? 'At ' + p.name : 'In Rev') : 'Away'}</span></span>${!me && p && here(m) ? `<button class="btn btn-s btn-sm" data-acc="goto" data-v="${p.id}">Go there</button>` : ''}</li>`; };
@@ -5891,11 +5979,15 @@ document.addEventListener('submit', async e => {
 });
 async function accClick(k, b) {
   if (k === 'signup' || k === 'login') return openAuth(k);
-  if (k === 'flip') { authMode = authMode === 'signup' ? 'login' : 'signup'; return authForm(); }
+  if (['forgot', 'newpass', 'finish', 'rename'].includes(k)) return authForm(k);
+  if (k === 'eye') { const i = b.parentElement.querySelector('input'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on); return; }
+  if (k === 'google') { b.disabled = true; location.href = `${SB_URL}/auth/v1/authorize?provider=google&${backHere()}`; return; }
+  if (k === 'resend') { b.disabled = true; try { await sb('/auth/v1/resend?' + backHere(), { method: 'POST', anon: true, body: { type: 'signup', email: authEmail } }); b.textContent = 'Sent'; } catch (e) { b.textContent = authErr(e); } return; }
+  if (k === 'unfinish') return logOut();
   if (k === 'useremote') return takeRemote(accountDialog.remote);
   if (k === 'uselocal') { closeDialogs(); return keepLocal(accountDialog.remote); }
   if (k === 'logout') return logOut();
-  if (k === 'delete') { if (!confirmGone) { confirmGone = true; return redraw(); } confirmGone = false; try { await sb('/rest/v1/rpc/rev_delete_me', { method: 'POST', body: {} }); ACC = null; keepAcc(); roomRows = []; roomNote = ''; } catch (e) { roomNote = e.message; } return redraw(); }
+  if (k === 'delete') { if (!confirmGone) { confirmGone = true; return redraw(); } confirmGone = false; try { await sb('/rest/v1/rpc/rev_delete_me', { method: 'POST', body: {} }); forget(); roomNote = ''; } catch (e) { roomNote = e.message; } paintRooms(); return redraw(); }
   if (k === 'leave') { try { await sb(`/rest/v1/rev_members?room_id=eq.${b.dataset.v}&user_id=eq.${ACC.id}`, { method: 'DELETE' }); await loadRooms(); } catch (e) { roomNote = e.message; } return paintRooms(); }
   if (k === 'privlock') return lockIn(null, +b.dataset.v, +b.dataset.n);
   if (['round', 'pubjoin', 'publeave', 'emote'].includes(k)) {
@@ -5918,14 +6010,14 @@ window.revRoomClick = () => {};
 
 function accountSection() {
   const body = online === false ? `<p class="max-w-[60ch] text-mute">Accounts work on the live site, ${LIVE}. In this preview your progress stays in this browser.</p>`
-    : ACC ? `<p class="max-w-[60ch] text-mute">Logged in as <b>${esc(ACC.name)}</b> (${esc(ACC.email)}). Progress saves to your account. Logging out saves, then clears this browser.</p><div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-s" data-acc="logout">Log out</button><button class="btn btn-s" data-acc="delete">${confirmGone ? 'Tap again to delete your account' : 'Delete account'}</button></div>`
+    : ACC ? `<p class="max-w-[60ch] text-mute">Logged in as <b>${esc(ACC.name)}</b> (${esc(ACC.email)}). Progress saves to your account. Logging out saves, then clears this browser.</p><div class="mt-4 flex flex-wrap gap-3">${ACC.ready ? '<button class="btn btn-s" data-acc="rename">Change name</button><button class="btn btn-s" data-acc="newpass">Change password</button>' : '<button class="btn btn-p" data-acc="finish">Finish your account</button>'}<button class="btn btn-s" data-acc="logout">Log out</button><button class="btn btn-s" data-acc="delete">${confirmGone ? 'Tap again to delete your account' : 'Delete account'}</button></div>`
     : '<p class="max-w-[60ch] text-mute">Without an account your progress lives only in this browser.</p><div class="mt-4 flex flex-wrap gap-3"><button class="btn btn-p" data-acc="signup">Create an account</button><button class="btn btn-s" data-acc="login">Log in</button></div>';
   return `<section class="card mt-10 p-6"><h2 class="h3 mb-2">Account</h2>${body}${roomNote ? `<p class="mt-3 text-[#FF8A70]" role="alert">${esc(roomNote)}</p>` : ''}</section>`;
 }
 
 /* Tell friends where you are, and keep the account up to date */
 async function beat() {
-  if (!ACC || trial || (document.hidden && !myFocus())) return;
+  if (!ACC?.ready || trial || (document.hidden && !myFocus())) return;
   if (pubAt) await pubBeat();
   if (roomRows.length) {
     const f = S.focus || {}, r = f.run, on = r?.phase === 'focus' && r.ends > Date.now();
@@ -5943,12 +6035,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ACC
 /* Start-up: finish an email-confirmation link, then catch up with the account */
 setTimeout(async () => {
   try {
-    if (location.hash.startsWith('#access_token=')) {
-      const q = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
-      ACC = { token: q.get('access_token'), until: Date.now() + 3e6 }; const user = await sb('/auth/v1/user');
-      ACC = session({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in'), user }); keepAcc(); return signedIn();
+    const q = new URLSearchParams(location.hash.slice(1)), token = q.get('access_token');
+    if (token || q.get('error')) {
+      history.replaceState(null, '', location.pathname);
+      if (!token) { await reachable(); return authNote('That didn’t work', esc(AUTH_ERR[q.get('error_code')] || AUTH_ERR[q.get('error')] || q.get('error_description') || 'Try again.'), '<button class="btn btn-p" data-acc="login">Log in</button><button class="btn btn-s" data-acc="forgot">Reset password</button>'); }
+      const user = await sb('/auth/v1/user', { token }); await reachable();
+      if (ACC && ACC.id !== user.id) return authNote('You’re already logged in', `This browser is logged in as <b>${esc(ACC.email)}</b>. Log out on the Account page first, then log in as ${esc(user.email)}.`);
+      ACC = session({ access_token: token, refresh_token: q.get('refresh_token'), expires_in: +q.get('expires_in'), user }); keepAcc(); acctChanged();
+      return q.get('type') === 'recovery' ? authForm('newpass') : await signedIn();
     }
     if (!(await reachable())) return;
+    if (ACC && !ACC.ready) return await signedIn();
+    passSaved();
     if (ACC) { await settle(); await loadRooms(); await loadPublic(); await beat(); paintRooms(); }
   } catch (e) { /* offline or signed out: carry on with this browser's save */ }
   if (['#account', '#dashboard'].includes(location.hash)) redraw();
