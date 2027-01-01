@@ -408,7 +408,7 @@
 
 <section class="sec" aria-labelledby="howT"><div class="wrap">
   <h2 class="h2" id="howT">How a round goes</h2>
-  <ol class="mt-10 grid gap-8 md:grid-cols-3"><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">1</span><h3 class="h3 mt-2 !text-[24px]">Drive to a spot</h3><p class="mt-2 max-w-[34ch] text-mute">A café, the library, the beach. Take your car, a bike or the metro and grab a free seat.</p></li><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">2</span><h3 class="h3 mt-2 !text-[24px]">Set your times</h3><p class="mt-2 max-w-[34ch] text-mute">Pick who you study with, how long you work and how long your break is.</p></li><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">3</span><h3 class="h3 mt-2 !text-[24px]">Lock in</h3><p class="mt-2 max-w-[34ch] text-mute">The timer starts and your seat holds until it ends. Your minutes and coins add up.</p></li></ol>
+  <ol class="mt-10 grid gap-8 md:grid-cols-3"><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">1</span><h3 class="h3 mt-2 !text-[24px]">Drive to a spot</h3><p class="mt-2 max-w-[34ch] text-mute">A café, the library, the beach. Take your car, a bike or the metro and grab a free seat.</p></li><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">2</span><h3 class="h3 mt-2 !text-[24px]">Set your times</h3><p class="mt-2 max-w-[34ch] text-mute">Pick who you study with, how long you work and how long your break is.</p></li><li class="border-t-2 border-lime pt-5"><span class="text-[15px] font-semibold text-leaf">3</span><h3 class="h3 mt-2 !text-[24px]">Lock in</h3><p class="mt-2 max-w-[34ch] text-mute">The timer starts and your seat holds until it ends. You earn 1 Rev for every minute you study.</p></li></ol>
 </div></section>
 
 <section class="sec !pt-0" aria-labelledby="whoT"><div class="wrap grid gap-8 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-16">
@@ -422,6 +422,12 @@
     <h2 class="h2" id="brkT">Then take the break</h2>
     <p class="lead mt-5">Get up, drink some water or walk around. Or jump in your car and outrun the Rev Police before your break is over.</p>
   </div>
+</div></section>
+
+<section class="sec !pt-0" aria-labelledby="planT"><div class="wrap">
+  <h2 class="h2" id="planT">Free to study. Plus to stand out.</h2>
+  <p class="lead mt-4">Every minute you study earns 1 Rev, Rev’s own currency, for paint, outfits and more.</p>
+  <div class="mt-10" id="landPlans"></div>
 </div></section>
 
 <section class="sec !pt-0 text-center" aria-labelledby="goT"><div class="wrap">
@@ -1401,14 +1407,12 @@ const weekNow = weeks => clamp(Math.floor(daysBetween(S.plan.start, today()) / 7
 /* ---------- Plans, coins and streaks ----------
    No payments yet: the plan is a switch saved in this browser, so every limit can be tried. */
 const PLANS = [
-  { id: 'free', name: 'Free', price: '$0', tests: 10, max: 20, classes: 2, mocks: 1, line: 'Everything you need to study well',
-    has: ['10 tests from your notes a month, up to 20 questions', 'The line in your notes behind every answer, plus an explanation', 'Notes for two classes', 'A weekly plan built around your quizzes', 'One timed mock exam a month', 'Ready Score and your full history', 'Focus timer, Rev City and the police chase', 'Every built-in practice question', '100 coins to start your car and character'] },
-  { id: 'plus', name: 'Plus', price: '$7.99', tests: 40, max: 30, classes: Infinity, mocks: 4, line: 'For every class you’re taking',
-    has: ['40 tests from your notes a month, up to 30 questions', 'Notes for all your classes', 'Similar new questions for the ones you miss', 'Every topic ranked, weakest first', '4 timed mock exams a month', 'Every standard car part and outfit unlocked'] },
-  { id: 'pro', name: 'Pro', price: '$12.99', tests: 120, max: 60, classes: Infinity, mocks: Infinity, line: 'For exam season',
-    has: ['120 tests from your notes a month, up to 60 questions', 'Unlimited timed mock exams', 'A day-by-day countdown to your exam', 'A weekly retake of everything you missed', 'A weekly report you can share with a parent', 'Pro-only looks: pearl paint, gold stripes and the crown'] },
+  { id: 'free', name: 'Free', price: '$0', tests: 10, max: 20, classes: 2, mocks: 1, line: 'The whole city and the timer',
+    has: ['The focus timer with your own study and break times', 'Every district, and the police chase on breaks', 'Private rooms with friends and public rooms', 'Earn 1 Rev for every minute you study', '100 Revs to start'] },
+  { id: 'plus', name: 'Plus', price: '$7.99', tests: 40, max: 30, classes: Infinity, mocks: 4, line: 'Everything for your car and character',
+    has: ['Every standard car part and outfit unlocked', 'Plus-only looks: pearl paint, gold stripes, the crown and the halo'] },
 ];
-const RANK = { free: 0, plus: 1, pro: 2 };
+const RANK = { free: 0, plus: 1, pro: 1 };
 const plan = () => PLANS[RANK[S.tier] ?? 0], can = id => (RANK[S.tier] ?? 0) >= RANK[id];
 const planChip = id => `<span class="chip !min-h-7 !bg-[#24400A] !text-leaf">${PLANS[RANK[id]].name}</span>`;
 const monthNow = () => today().slice(0, 7);
@@ -1416,24 +1420,33 @@ const testsUsed = () => S.quota.m === monthNow() ? S.quota.n : 0, testsLeft = ()
 const mocksUsed = () => S.quota.m === monthNow() ? S.quota.k || 0 : 0, mocksLeft = () => Math.max(0, plan().mocks - mocksUsed());
 const countTest = () => { S.quota = { m: monthNow(), n: testsUsed() + 1, k: mocksUsed() }; }, countMock = () => { S.quota = { m: monthNow(), n: testsUsed(), k: mocksUsed() + 1 }; };
 const mockLine = () => mocksLeft() === Infinity ? 'Unlimited on Pro.' : mocksLeft() ? `${plural(mocksLeft(), 'mock exam')} left this month.` : 'You’ve used this month’s. More on the 1st.';
-const planCards = here => `<div class="grid gap-4 lg:grid-cols-3">${PLANS.map(p => { const on = here && p === plan(); return `<article class="plan-card card flex flex-col p-6 sm:p-7 ${on ? 'on' : ''}"><div class="flex items-center justify-between gap-3"><h3 class="h3">${p.name}</h3>${on ? '<span class="chip !bg-lime !text-coal">You’re on this</span>' : ''}</div><p class="mt-3"><b class="wide text-[44px] font-bold leading-none">${p.price}</b>${p.id === 'free' ? '' : '<span class="ml-1.5 text-mute">a month</span>'}</p><p class="mt-2 text-mute">${p.line}</p>
-  ${p.id === 'free' ? '' : `<p class="mt-5 font-semibold">Everything in ${p.id === 'plus' ? 'Free' : 'Plus'}, and:</p>`}<ul class="tick ${p.id === 'free' ? 'mt-5' : 'mt-3'} text-[15px]">${p.has.map(x => `<li>${x}</li>`).join('')}</ul>
-  <div class="mt-auto pt-7">${here ? on ? '' : `<button class="btn btn-s w-full" data-act="tier" data-id="${p.id}">Switch to ${p.name}</button>` : p.id === 'free' ? '<button class="btn btn-p w-full" data-act="start">Start free</button>' : `<button class="btn btn-s w-full" data-act="trial" data-id="${p.id}">Try ${p.name} free</button><p class="mt-3 text-[15px] text-mute">Free while Rev is in development.</p>`}</div></article>`; }).join('')}</div>`;
+const planCards = (where) => `<div class="grid gap-4 md:grid-cols-2">${PLANS.map(p => {
+  const on = where === 'shop' && p === plan();
+  const act = where === 'shop' ? p.id === 'plus' ? `<button class="btn ${on ? 'btn-s' : 'btn-p'} w-full" data-act="tier" data-id="${on ? 'free' : 'plus'}">${on ? 'Turn Plus off' : 'Try Plus free'}</button><p class="mt-3 text-[15px] text-mute">Payments aren’t switched on, so trying it costs nothing.</p>` : ''
+    : p.id === 'plus' ? '<a class="btn btn-s w-full" href="#shop">Try Plus free</a><p class="mt-3 text-[15px] text-mute">Free while Rev is in development.</p>' : '<a class="btn btn-p w-full" href="#town">Start free</a>';
+  return `<article class="plan-card card flex flex-col p-6 text-left sm:p-7 ${on ? 'on' : ''}"><div class="flex items-center justify-between gap-3"><h3 class="h3">${p.id === 'plus' ? 'Rev Plus' : 'Free'}</h3>${on ? '<span class="chip !bg-lime !text-coal">You’re on this</span>' : ''}</div><p class="mt-3"><b class="wide text-[44px] font-bold leading-none">${p.price}</b>${p.id === 'free' ? '' : '<span class="ml-1.5 text-mute">a month, or $39.99 a year</span>'}</p><p class="mt-2 text-mute">${p.line}</p>
+  ${p.id === 'free' ? '' : '<p class="mt-5 font-semibold">Everything in Free, and:</p>'}<ul class="tick ${p.id === 'free' ? 'mt-5' : 'mt-3'} text-[15px]">${p.has.map(x => `<li>${x}</li>`).join('')}</ul>
+  ${act ? `<div class="mt-auto pt-7">${act}</div>` : ''}</article>`; }).join('')}</div>`;
 /* A short, plain row for something another plan has */
 const locked4 = (id, title, text) => `<section class="card mt-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6"><div class="min-w-0 flex-1 basis-[240px]"><h3 class="flex flex-wrap items-center gap-2.5 text-[18px] font-semibold">${title} ${planChip(id)}</h3><p class="mt-1 text-[15px] text-mute">${text}</p></div><button class="btn btn-s btn-sm" data-act="plans">See plans</button></section>`;
 
-/* Coins only ever come from studying. Things that cost coins, or belong to Pro: */
+/* Revs are Rev’s currency: 1 for every minute of a finished round. Money packs are priced but not sold yet. Things that cost Revs, or belong to Plus: */
 const PRICE = {
-  hair: { '#7EE000': 40, '#5B7CFF': 40 }, top: { '#2F8CFF': 40, '#9A63F5': 60, '#F0A500': 60, '#0FB5A0': 60 }, shoes: { '#FF5A36': 40, '#7EE000': 60, '#2F8CFF': 60 },
-  extras: { Cap: 60, Backpack: 80, Shades: 90, Crown: 'pro' },
-  paint: { '#2467FF': 80, '#7C3AED': 120, '#FFB400': 120, '#FF5FA8': 150 }, finish: { Matte: 150, Chrome: 400, Pearl: 'pro' }, wing: { Ducktail: 80 }, stripes: { White: 60, Lime: 90, Gold: 'pro' },
-  rims: { '#FF3B1D': 80, '#7EE000': 80, '#D9A021': 100 }, glow: { '#2F8CFF': 60, '#FFFFFF': 60, '#B14DFF': 80 },
+  hair: { '#7EE000': 40, '#5B7CFF': 40, '#FF5FA8': 40, '#9A63F5': 40, '#0FB5A0': 40 },
+  top: { '#2F8CFF': 40, '#9A63F5': 60, '#F0A500': 60, '#0FB5A0': 60, '#FF5FA8': 60, '#C6FF00': 80, '#7A0F2B': 80, '#14243F': 80 },
+  legs: { '#17130F': 40, '#2F6B3A': 60, '#9A63F5': 80 },
+  shoes: { '#FF5A36': 40, '#7EE000': 60, '#2F8CFF': 60, '#FFD24A': 60, '#9A63F5': 80, '#FF5FA8': 80 },
+  extras: { Cap: 60, Backpack: 80, Shades: 90, Beanie: 120, Crown: 'plus', Halo: 'plus' },
+  paint: { '#2467FF': 80, '#7C3AED': 120, '#FFB400': 120, '#FF5FA8': 150, '#00D1C1': 150, '#FF7A00': 150, '#8A8F98': 200, '#0B1E6D': 200, '#C6FF00': 250, '#E10600': 250, '#B87333': 300 },
+  finish: { Matte: 150, Chrome: 400, Pearl: 'plus' }, wing: { Ducktail: 80 }, stripes: { White: 60, Lime: 90, Red: 120, Blue: 120, Gold: 'plus' },
+  rims: { '#FF3B1D': 80, '#7EE000': 80, '#D9A021': 100, '#2467FF': 120, '#FF5FA8': 120, '#F4F7F1': 150 },
+  glow: { '#2F8CFF': 60, '#FFFFFF': 60, '#B14DFF': 80, '#FF5FA8': 100, '#FFB400': 100, '#00D1C1': 120 },
 };
-const costOf = (k, v) => PRICE[k]?.[v], owns = (k, v) => { if (trial) return true; const c = costOf(k, v); return !c || !!S.owned[k + v] || can(c === 'pro' ? 'pro' : 'plus'); };
+const costOf = (k, v) => PRICE[k]?.[v], owns = (k, v) => { if (trial) return true; const c = costOf(k, v); return !c || !!S.owned[k + v] || can('plus'); };
 /* What is actually worn or fitted: anything that isn't unlocked falls back to the starter part */
 const wear = who => { const o = F()[who], base = who === 'me' ? ME : CAR; return Object.fromEntries(Object.entries({ ...base, ...o }).map(([k, v]) => [k, Array.isArray(v) ? v.filter(x => owns(k, x)) : owns(k, v) ? v : base[k]])); };
-const coinIcon = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#FFC93C"/><circle cx="10" cy="10" r="6.200" fill="none" stroke="#A87300" stroke-width="1.600"/></svg>';
-const coins = n => `<span class="coins">${coinIcon}<b>${n}</b></span>`;
+const coinIcon = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#7EE000"/><path d="M6 10.5 10 6.5l4 4M6 14.5l4-4 4 4" fill="none" stroke="#0A0F0D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const coins = n => `<span class="coins">${coinIcon}<b>${n}</b><span class="sr-only">Revs</span></span>`;
 const showCoins = () => $$('[data-coins]').forEach(e => { e.textContent = S.coins; });
 function pay(n) { S.coins = Math.max(0, S.coins + n); showCoins(); return n; }
 
@@ -1468,6 +1481,7 @@ const ICON = {
   tests: 'M9 11l2.500 2.500L16 9M5 4h14v16H5z',
   plan: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   guides: 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14',
+  shop: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',
   account: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5.500 8-5.500s7 1.500 8 5.500',
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
@@ -1960,7 +1974,7 @@ function drawReveal(gid) {
 }
 
 /* ---------- Student app ---------- */
-const NAV = { town: 'Rev City', account: 'Account' };
+const NAV = { town: 'Rev City', shop: 'Shop', account: 'Account' };
 let keepFilter = false, page = 'town', filter = 'all', allWeeks = false, confirmErase = false, shownScore = 0;
 const pageHead = (t, s) => `<h1 class="h1" tabindex="-1">${t}</h1><p class="lead mb-8 mt-3">${s}</p>`;
 const topicTag = t => tested(t) ? tag(mastery(t)) : '<span class="tag t-new">Not tested yet</span>';
@@ -2033,7 +2047,7 @@ const PAGES = {
           <p class="mt-3 text-lg">${done.length ? `Weakest so far: <strong>${esc(done[0].name)}</strong>` : 'Add your notes or pick your topics, and make a test that’s yours.'}</p>
           <div class="mt-5 flex flex-wrap gap-2">${noteGroups().length ? `<button class="btn ${ready ? 'btn-p' : 'btn-k'}" data-act="notestest">Test from my notes</button>${makeBtn('btn-s')}` : makeBtn(ready ? 'btn-p' : 'btn-k')}</div>
           <div class="mt-8 flex flex-wrap items-center gap-x-10 gap-y-5 border-t border-rule pt-6"><div class="flex items-center gap-4">${p.noDate ? '' : `<span class="wide text-[56px] font-bold leading-none">${Math.max(0, left)}</span>`}<div><h2 class="text-lg font-semibold leading-tight">${p.noDate ? 'No test date yet' : left > 0 ? `day${left === 1 ? '' : 's'} to your ${v2() ? esc(testWord()) : 'exam'}` : left === 0 ? 'Test day. Go get it.' : 'Test done. What’s next?'}</h2>${p.noDate ? '<button class="txt-a !px-0" data-act="setdate">Add a date</button>' : left < 0 ? '<button class="txt-a !px-0" data-act="setdate">Set your next test</button>' : `<p class="mt-0.5">${nice(p.exam, true)}, Grade ${p.grade}</p>`}</div></div>
-            <div><p class="text-lg font-semibold leading-tight">${streakLine()}</p><p class="mt-0.5 flex items-center gap-1.5">${coinIcon}<span><b data-coins>${S.coins}</b> coins</span></p></div></div></div>
+            <div><p class="text-lg font-semibold leading-tight">${streakLine()}</p><p class="mt-0.5 flex items-center gap-1.5">${coinIcon}<span><b data-coins>${S.coins}</b> Revs</span></p></div></div></div>
         <div class="mx-auto w-full max-w-[300px] text-center" id="scoreCard">${gauge(readyScore())}<h2 class="mt-5 text-lg font-semibold">${scoreName()}</h2><p>${v2() && !isOpen(focusGroup().id) ? 'From your check-up, +4% per correct answer' : S.correct ? '+4% for every correct answer' : 'Your starting point, from your own rating'}</p></div>
       </header>`;
     const mine = seenTests(), tests = `<section class="mt-12"><div class="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 class="h3 !text-[26px]">Your practice tests</h2>${S.tests.length ? '<a class="txt-a !py-1" href="#tests">See all tests</a>' : ''}</div>${mine.length ? testList(3) : `<div class="card p-6 text-mute">No tests yet. The ones you create show up here with your score.</div>`}</section>`;
@@ -2099,14 +2113,14 @@ const AREA_OF = { cafe: 'Ocean Drive and Lakeside', books: 'Ocean Drive and Lake
 PLACES.forEach(p => { p.area = AREA_OF[p.id]; });
 const spot = (id, area, name, kind, line, at, face, road, wall, neon, crowd, twist, size = kind === 'library' ? [36, 26, 11] : [20, 14, 7]) => ({ id, area, name, kind, line, at, size, face, road, wall, neon, crowd, twist, hum: kind === 'library' || kind === 'books' ? 'library' : 'cafe' });
 PLACES.push(
-  spot('sky', 'Downtown', 'Sky Deck at Rev Tower', 'books', 'Armchairs at the foot of the tallest tower', [-165, -112], 's', [-165, -90], '#35506B', '#7FD0FF', 6, 'Long haul: rounds of 40 minutes or more pay double coins.'),
-  spot('tea', 'Chinatown', 'Jade Tea House', 'cafe', 'Red lanterns and a quiet pot of tea', [-165, -180], 'n', [-165, -210], '#A5231C', '#FFB02E', 7, 'Every finished round pours you a tea worth 10 bonus coins.'),
+  spot('sky', 'Downtown', 'Sky Deck at Rev Tower', 'books', 'Armchairs at the foot of the tallest tower', [-165, -112], 's', [-165, -90], '#35506B', '#7FD0FF', 6, 'Long haul: rounds of 40 minutes or more pay double Revs.'),
+  spot('tea', 'Chinatown', 'Jade Tea House', 'cafe', 'Red lanterns and a quiet pot of tea', [-165, -180], 'n', [-165, -210], '#A5231C', '#FFB02E', 7, 'Every finished round pours you a tea worth 10 bonus Revs.'),
   spot('trattoria', 'Little Italy', 'Trattoria Luna', 'cafe', 'Checked tablecloths under string lights', [-95, -180], 'n', [-95, -210], '#2F6B3A', '#FF6A5C', 7, 'Pasta timer: rounds finished before 8 PM pay one and a half times.'),
   spot('cafecito', 'Little Havana', 'Cafecito Corner', 'cafe', 'Coffee windows and domino tables', [100, -180], 's', [100, -150], '#1F7F8C', '#FFD24A', 6, 'Early bird: rounds finished before noon pay one and a half times.'),
-  spot('science', 'Museum Mile', 'Rev Science Museum', 'library', 'Study halls between the exhibits', [-165, -340], 's', [-165, -300], '#D9D2C0', '#9BEA3C', 8, 'Your first round here each day pays 15 bonus coins.'),
+  spot('science', 'Museum Mile', 'Rev Science Museum', 'library', 'Study halls between the exhibits', [-165, -340], 's', [-165, -300], '#D9D2C0', '#9BEA3C', 8, 'Your first round here each day pays 15 bonus Revs.'),
   spot('planetarium', 'Museum Mile', 'Planetarium', 'library', 'Read under a ceiling full of stars', [-95, -340], 's', [-95, -300], '#2B2E5A', '#B79BFF', 6, 'Night sky: rounds finished after 7 PM pay one and a half times.'),
   spot('campus', 'Campus', 'Rev U Library', 'library', 'The big reading room on the quad', [-165, 255], 'n', [-165, 210], '#9A4B36', '#FFE2A0', 10, 'Long haul: rounds of 45 minutes or more pay half again.'),
-  spot('union', 'Campus', 'Student Union', 'books', 'Group tables and the campus noise', [-95, 250], 'n', [-95, 210], '#8C5B3F', '#6FF0DC', 9, 'Better together: 5 bonus coins for each friend studying right now.'),
+  spot('union', 'Campus', 'Student Union', 'books', 'Group tables and the campus noise', [-95, 250], 'n', [-95, 210], '#8C5B3F', '#6FF0DC', 9, 'Better together: 5 bonus Revs for each friend studying right now.'),
   spot('boathouse', 'The Marina', 'The Boathouse', 'cafe', 'Masts outside the window', [100, 250], 'n', [100, 210], '#2A5D7C', '#2FE6FF', 6, 'Rainy day: rounds pay double while it rains or snows.'),
   { id: 'lighthouse', area: 'Lighthouse Island', name: 'Lighthouse Point', kind: 'beach', line: 'Out over the causeway, nothing but water', at: [385, -62], size: [0, 0, 0], face: 's', road: [385, -30], door: [385, -48], neon: '#FFFFFF', crowd: 3, hum: 'park', twist: 'No distractions: rounds of 25 minutes or more pay one and a half times.' },
 );
@@ -2203,19 +2217,19 @@ const BLOCKS = [[-270, -200], [-200, -130], [-130, -60], [70, 130], [130, 190]].
 const LOOK = {
   skin: ['#F6D3BD', '#E8B48F', '#C98B62', '#A0673F', '#7A4A2C', '#4F2E1D'],
   hairStyle: ['Short', 'Long', 'Curly', 'Bun', 'Buzz', 'Headscarf', 'None'],
-  hair: ['#17130F', '#4A2C1A', '#A5673A', '#E2B65B', '#B8452C', '#7EE000', '#5B7CFF', '#E9EDEA'],
-  top: ['#7EE000', '#F4F7F1', '#1B1F1C', '#FF5A36', '#2F8CFF', '#9A63F5', '#F0A500', '#0FB5A0'],
-  legs: ['#20262D', '#3E5C86', '#8A7B62', '#5E685F', '#F4F7F1', '#6A2E2E'],
-  shoes: ['#F4F7F1', '#17130F', '#FF5A36', '#7EE000', '#2F8CFF'],
-  extras: ['Headphones', 'Glasses', 'Cap', 'Backpack', 'Shades', 'Crown'],
+  hair: ['#17130F', '#4A2C1A', '#A5673A', '#E2B65B', '#B8452C', '#7EE000', '#5B7CFF', '#E9EDEA', '#FF5FA8', '#9A63F5', '#0FB5A0'],
+  top: ['#7EE000', '#F4F7F1', '#1B1F1C', '#FF5A36', '#2F8CFF', '#9A63F5', '#F0A500', '#0FB5A0', '#FF5FA8', '#C6FF00', '#7A0F2B', '#14243F'],
+  legs: ['#20262D', '#3E5C86', '#8A7B62', '#5E685F', '#F4F7F1', '#6A2E2E', '#17130F', '#2F6B3A', '#9A63F5'],
+  shoes: ['#F4F7F1', '#17130F', '#FF5A36', '#7EE000', '#2F8CFF', '#FFD24A', '#9A63F5', '#FF5FA8'],
+  extras: ['Headphones', 'Glasses', 'Cap', 'Backpack', 'Shades', 'Beanie', 'Crown', 'Halo'],
 };
 const RIDE = {
-  paint: ['#7EE000', '#FF3B1D', '#F4F7F1', '#15181B', '#2467FF', '#7C3AED', '#FFB400', '#FF5FA8'],
+  paint: ['#7EE000', '#FF3B1D', '#F4F7F1', '#15181B', '#2467FF', '#7C3AED', '#FFB400', '#FF5FA8', '#00D1C1', '#FF7A00', '#8A8F98', '#0B1E6D', '#C6FF00', '#E10600', '#B87333'],
   finish: ['Gloss', 'Matte', 'Chrome', 'Pearl'],
   wing: ['None', 'Ducktail', 'GT wing'],
-  stripes: ['None', 'Black', 'White', 'Lime', 'Gold'],
-  rims: ['#C9D1CA', '#16191B', '#D9A021', '#FF3B1D', '#7EE000'],
-  glow: ['#7EE000', '#FF3B1D', '#2F8CFF', '#B14DFF', '#FFFFFF', 'Off'],
+  stripes: ['None', 'Black', 'White', 'Lime', 'Red', 'Blue', 'Gold'],
+  rims: ['#C9D1CA', '#16191B', '#D9A021', '#FF3B1D', '#7EE000', '#2467FF', '#FF5FA8', '#F4F7F1'],
+  glow: ['#7EE000', '#FF3B1D', '#2F8CFF', '#B14DFF', '#FFFFFF', '#FF5FA8', '#FFB400', '#00D1C1', 'Off'],
 };
 const ME = { skin: '#C98B62', hairStyle: 'Short', hair: '#17130F', top: '#7EE000', legs: '#20262D', shoes: '#F4F7F1', extras: ['Headphones'] };
 const CAR = { paint: '#7EE000', finish: 'Gloss', wing: 'GT wing', stripes: 'Black', rims: '#16191B', glow: '#7EE000' };
@@ -2349,6 +2363,8 @@ function townModels(T, low) {
     if (s === 'Curly') for (let i = 0; i < 17; i++) { const a = i * 2.4, y = .02 + i % 4 * .075, r = .235 - i % 4 * .045; const bz = Math.cos(a) * r - .035; if (bz < .12 || y > .15) ball(head, .092, hair, Math.sin(a) * r, y + .04, bz); }
     if (s === 'Headscarf') { cover(.252, .02, -.018, 1.95); ball(head, .2, hair, 0, -.2, -.02, 1.08, .75, .95); }
     if (x.includes('Cap')) { cover(.256, .045, -.012, 1.5, top).rotation.x = -.12; const b = tube(head, .2, .025, top, 0, .075, .2); b.scale.set(.9, 1, .85); }
+    if (x.includes('Beanie')) { cover(.254, .045, -.014, 1.35, top); ball(head, .055, top, 0, .31, -.02); }
+    if (x.includes('Halo')) { const h = add(head, new T.TorusGeometry(.17, .022, 10, 28), mat('#FFE27A', { emissive: '#FFC93C', emissiveIntensity: 1.4 }), 0, .39, -.02); h.rotation.x = Math.PI / 2; }
     if (x.includes('Glasses')) { [-1, 1].forEach(k => add(head, new T.TorusGeometry(.058, .011, 6, 18), dark, k * .08, .012, .212)); box(head, .05, .014, .012, dark, 0, .008, .214); }
     if (x.includes('Shades')) { [-1, 1].forEach(k => { const l = box(head, .125, .07, .02, mat('#0B0E10', { roughness: .1, metalness: .6 }), k * .08, -.022, .215); l.rotation.y = k * .16; }); box(head, .05, .018, .014, dark, 0, .022, .222); }
     if (x.includes('Crown')) { const gold = mat('#F2B705', { metalness: .85, roughness: .25 }), c = new T.Group(); c.position.y = .215; c.rotation.x = -.08; head.add(c); const r = add(c, new T.CylinderGeometry(.165, .15, .075, 20, 1, true), mat('#F2B705', { metalness: .85, roughness: .25, side: 2 }), 0, .03, 0); r.castShadow = false; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; add(c, new T.ConeGeometry(.036, .1, 6), gold, Math.sin(a) * .163, .11, Math.cos(a) * .163); ball(c, .017, mat('#FF4F6D', { roughness: .2 }), Math.sin(a) * .163, .168, Math.cos(a) * .163); } }
@@ -2439,7 +2455,7 @@ function townModels(T, low) {
     add(body, loft(SUPER, WZ.map(z => [z, R, .455]), 96), paint); add(body, loft(CANOPY, [], 40), glassy); add(body, loft([[-1.35, .36, 1.02, 1.03, 1.07, .9, .03], [-.6, .47, 1.12, 1.14, 1.175, .9, .055], [.05, .46, 1.08, 1.1, 1.135, .9, .055]], [], 14), paint);
     [-1, 1].forEach(s => { strut(body, [s * .56, .8, 1.02], [s * .47, 1.1, .1], .03, paint); strut(body, [s * .47, 1.1, .1], [s * .4, 1.1, -1.1], .025, paint); strut(body, [s * .4, 1.1, -1.1], [s * .52, .95, -1.75], .035, paint); });
     WZ.forEach(z => { const o = tube(body, .425, 1.6, black, 0, 0, 0, .425, 22); o.position.set(0, R, z); o.rotation.z = Math.PI / 2; }); box(body, 1.4, .2, 3.3, black, 0, .1, 0);
-    if (c.stripes !== 'None') { const m = mat({ Black: '#0C0E10', White: '#F4F7F1', Lime: '#7EE000', Gold: '#E3B341' }[c.stripes], c.stripes === 'Gold' ? { roughness: .22, metalness: .9 } : { roughness: .35 }); [-1, 1].forEach(s => { const a = Math.min(s * .13, s * .33), b = Math.max(s * .13, s * .33); add(body, ribbon(SUPER, a, b, 1.22, 2.38), m); add(body, ribbon(SUPER, a, b, -2.28, -1.95, .007, 8), m); const r = box(body, .2, .012, 1.3, m, s * .23, 1.165, -.62); r.rotation.x = -.05; }); }
+    if (c.stripes !== 'None') { const m = mat({ Black: '#0C0E10', White: '#F4F7F1', Lime: '#7EE000', Red: '#E10600', Blue: '#2467FF', Gold: '#E3B341' }[c.stripes], c.stripes === 'Gold' ? { roughness: .22, metalness: .9 } : { roughness: .35 }); [-1, 1].forEach(s => { const a = Math.min(s * .13, s * .33), b = Math.max(s * .13, s * .33); add(body, ribbon(SUPER, a, b, 1.22, 2.38), m); add(body, ribbon(SUPER, a, b, -2.28, -1.95, .007, 8), m); const r = box(body, .2, .012, 1.3, m, s * .23, 1.165, -.62); r.rotation.x = -.05; }); }
     box(body, 2.02, .04, .5, black, 0, .12, 2.24); [-1, 1].forEach(s => { const sk = box(body, .12, .1, 1.72, black, s * .93, .12, .04); sk.rotation.z = -s * .1; box(body, .025, .2, .36, black, s * 1.0, .13, 2.26); const d = box(body, .16, .2, .46, black, s * .87, .5, -.55); d.rotation.y = -s * .16; box(body, .04, .25, .04, black, s * .89, .16, 1.95); strut(body, [s * .8, .82, .72], [s * .98, .92, .66], .02, black); const m = ball(body, .1, paint, s * 1.02, .95, .64, 1.25, .75, .8); m.castShadow = false; box(body, .3, .1, .26, black, s * .5, .3, 2.34).rotation.y = s * .3; });
     [-.66, -.33, 0, .33, .66].forEach(x => box(body, .025, .2, .46, black, x, .13, -2.2)); box(body, 1.34, .2, .08, black, 0, .5, -2.335); box(body, 1.56, .14, .2, black, 0, .28, -2.24); box(body, .5, .13, .03, plateM, 0, .53, -2.38); for (let i = 0; i < 5; i++) box(body, .84, .014, .1, black, 0, .985 - i * .012, -1.62 - i * .12).rotation.x = -.3;
     [-1, 1].forEach(s => { const h = box(body, .5, .045, .13, headM, s * .66, .585, 2.1); h.rotation.set(.32, s * .36, -s * .05); const b = box(body, .03, .1, .2, headM, s * .88, .45, 2.1); b.rotation.y = s * .3; }); box(body, 1.5, .03, .05, tailM, 0, .76, -2.34); [-1, 1].forEach(s => box(body, .2, .09, .06, tailM, s * .62, .69, -2.33));
@@ -3293,7 +3309,7 @@ function townGame(T, canvas, ui) {
 let trial = null;
 const F = () => { const f = trial ? trial.f : S.focus ||= {}; for (const [k, v] of Object.entries({ len: 25, rest: 5, topic: '', log: {}, rounds: {}, sets: 0, run: null, me: { ...ME }, car: { ...CAR }, night: true, sound: false })) f[k] ??= v; return f; };
 /* Whatever someone already had on before coins existed stays theirs */
-function unlockStart() { if (S.owned) return; S.owned = {}; for (const o of [S.focus?.me, S.focus?.car]) for (const [k, v] of Object.entries(o || {})) [].concat(v).forEach(x => { if (costOf(k, x) && costOf(k, x) !== 'pro') S.owned[k + x] = 1; }); }
+function unlockStart() { if (S.owned) return; S.owned = {}; for (const o of [S.focus?.me, S.focus?.car]) for (const [k, v] of Object.entries(o || {})) [].concat(v).forEach(x => { if (costOf(k, x) && costOf(k, x) !== 'plus') S.owned[k + x] = 1; }); }
 let twTry = null;
 function refit() { twTry = null; twGame?.dress(wear('me')); twGame?.tune(wear('car')); }
 const PRESETS = [[15, 3], [25, 5], [50, 10]], PAGE_TITLE = document.title;
@@ -3314,7 +3330,7 @@ const timer = {
   tick() {
     if (trial) return; const f = S.focus, r = f?.run; if (!r) return showTime();
     if (r.ends && Date.now() >= r.ends) {
-      if (r.phase === 'focus') { const day = toISO(new Date(r.ends)); bank(r.total, day); f.rounds[day] = (f.rounds[day] || 0) + 1; f.sets++; timer.rest(r.ends); const won = pay(Math.round(r.total / 60)) + roundBonus(f.seat, r.total / 60); logScore(); townNote = `Round done, ${won} coins earned. You can stand up now.`; chime([523, 659, 784]); if (f.run.ends && Date.now() >= f.run.ends) { f.run = null; townNote = `Your last round finished while you were away. It’s counted, and you earned ${won} coins.`; } }
+      if (r.phase === 'focus') { const day = toISO(new Date(r.ends)); bank(r.total, day); f.rounds[day] = (f.rounds[day] || 0) + 1; f.sets++; timer.rest(r.ends); const won = pay(Math.round(r.total / 60)) + roundBonus(f.seat, r.total / 60); logScore(); townNote = `Round done, ${won} Revs earned. You can stand up now.`; chime([523, 659, 784]); if (f.run.ends && Date.now() >= f.run.ends) { f.run = null; townNote = `Your last round finished while you were away. It’s counted, and you earned ${won} Revs.`; } }
       else { f.run = null; townNote = 'Break’s over. Ready for the next round?'; chime([784, 659]); }
       save(); drawTimer();
     }
@@ -3400,8 +3416,8 @@ function openTown(k) {
   if (!k && twGame?.chase()?.over) { twBox.classList.remove('chase'); trial ? twGame.street(true) : twGame.backToSeat(); }
   if (k !== twPanel && twTry) refit(); const was = twPanel; twPanel = k; const el = tw$('[data-panel]'), f = F(); el.hidden = !k; el.classList.toggle('mid', ['break', 'ready', 'over', 'demoend', 'quiz', 'task'].includes(k)); drawSeat(); twBox.classList.toggle('open', !!k); if (k) tw$('[data-say]').classList.remove('on'); twKeys.clear(); ['map', 'me', 'car'].forEach(b => tw$(`[data-tw=${b}]`).setAttribute('aria-expanded', k === b)); if (!k) { twGame?.studio(null); tw$('canvas').focus({ preventScroll: true }); return; }
   const head = (t, s) => `<div class="flex items-start justify-between gap-3"><div><h2 class="h3">${t}</h2><p class="text-[15px] text-mute">${s}</p></div><button class="tw-b shrink-0" data-tw="shut" aria-label="Close">✕</button></div>`;
-  const sw = (g, key, list, cur) => `<fieldset class="mt-4"><legend class="mb-2 text-[15px] font-semibold">${g}</legend><div class="flex flex-wrap gap-2">${list.map((v, i) => { const on = Array.isArray(cur) ? cur.includes(v) : cur === v, has = owns(key, v), c = costOf(key, v), lk = has ? '' : ` lk ${twTry?.k === key && twTry.v === v ? 'try' : ''}`, at = has ? '' : `data-cost="${c === 'pro' ? 'Pro' : c}"`, say = has ? '' : c === 'pro' ? ', Pro only' : `, ${c} coins`; return v[0] === '#' ? `<button class="tw-c${lk}" ${at} style="--c:${v}" data-set="${key}" data-v="${v}" aria-pressed="${on}" aria-label="${g} ${i + 1}${say}"></button>` : `<button class="tw-o${lk}" ${at} data-set="${key}" data-v="${v}" aria-pressed="${on}" aria-label="${v}${say}">${v}</button>`; }).join('')}</div></fieldset>`;
-  const wm = wear('me'), wc = wear('car'), tryBar = () => { const t = twTry, c = t && costOf(t.k, t.v); if (trial) return '<div class="tw-buy"><span>Everything is unlocked in the trial.</span></div>'; return `<div class="tw-buy"><p>${coins(`<span data-coins>${S.coins}</span>`)}</p>${!t ? '<span>25 coins for a 25-minute round, 2 for a right answer</span>' : c === 'pro' ? '<span>Pro only. Trying it on.</span><button class="btn btn-s btn-sm" data-act="plans">See plans</button>' : S.coins >= c ? `<span>Trying it on.</span><button class="btn btn-p btn-sm" data-tw="buy">Buy for ${c}</button>` : `<span>Trying it on. You need ${c - S.coins} more.</span>`}</div>`; };
+  const sw = (g, key, list, cur) => `<fieldset class="mt-4"><legend class="mb-2 text-[15px] font-semibold">${g}</legend><div class="flex flex-wrap gap-2">${list.map((v, i) => { const on = Array.isArray(cur) ? cur.includes(v) : cur === v, has = owns(key, v), c = costOf(key, v), lk = has ? '' : ` lk ${twTry?.k === key && twTry.v === v ? 'try' : ''}`, at = has ? '' : `data-cost="${c === 'plus' ? 'Plus' : c}"`, say = has ? '' : c === 'plus' ? ', Plus only' : `, ${c} Revs`; return v[0] === '#' ? `<button class="tw-c${lk}" ${at} style="--c:${v}" data-set="${key}" data-v="${v}" aria-pressed="${on}" aria-label="${g} ${i + 1}${say}"></button>` : `<button class="tw-o${lk}" ${at} data-set="${key}" data-v="${v}" aria-pressed="${on}" aria-label="${v}${say}">${v}</button>`; }).join('')}</div></fieldset>`;
+  const wm = wear('me'), wc = wear('car'), tryBar = () => { const t = twTry, c = t && costOf(t.k, t.v); if (trial) return '<div class="tw-buy"><span>Everything is unlocked in the trial.</span></div>'; return `<div class="tw-buy"><p>${coins(`<span data-coins>${S.coins}</span>`)}</p>${!t ? '<span>1 Rev for every minute you study</span>' : c === 'plus' ? '<span>Plus only. Trying it on.</span><button class="btn btn-s btn-sm" data-act="plans">See plans</button>' : S.coins >= c ? `<span>Trying it on.</span><button class="btn btn-p btn-sm" data-tw="buy">Buy for ${c}</button>` : `<span>Trying it on. You need ${c - S.coins} more.</span>`}</div>`; };
   const cp = cityPanels(k), job = jobNow(); if (cp) el.innerHTML = cp;
   if (k === 'map') el.innerHTML = head('Where to?', job ? `Rev has ${esc(sessName(job))} ready. Pick a spot, sit down, and the ${F().len}-minute timer starts.` : 'Pick a study spot, then how you get there.') + (S.welcome && !trial ? `<div class="tw-findrow"><span><b data-find-left>${clock(findClock())}</b> to sit down</span><button class="btn btn-p btn-sm" data-tw="findseat">Take me to a seat</button></div>` : '') + `<div class="mt-4 grid gap-2">${[...PLACES].sort((a, b) => AREAS.indexOf(a.area) - AREAS.indexOf(b.area)).map((p, i, l) => `${!i || l[i - 1].area !== p.area ? `<h3 class="tw-area">${p.area}</h3>` : ''}<div class="tw-place ${twPick === p.id ? 'on' : ''}"><button data-place="${p.id}" aria-expanded="${twPick === p.id}"><i style="background:${p.neon}"></i><span><b>${p.name}${job && p.id === revPick(job) ? ' <em>Rev’s pick</em>' : ''}</b><small>${p.line}</small>${p.twist ? `<small class="tw-twist">${p.twist}</small>` : ''}</span></button>${twPick === p.id ? `<div class="grid grid-cols-2 gap-2 px-3 pb-3">${[['drive', 'Drive', 'btn-p'], ['taxi', 'Take a taxi', 'btn-s'], ['walk', 'Walk', 'btn-s'], ['enter', 'Skip the trip', 'btn-s']].map(([a, n, c]) => `<button class="btn btn-sm !px-2 ${c}" data-go="${a}">${n}</button>`).join('')}</div>` : ''}</div>`).join('')}</div><p class="mt-4 text-[14px] text-mute">The other students are virtual, run by the game.</p>`;
   if (k === 'hub') el.innerHTML = head('City guide', `${CITIES[cityId].name}, ${forecast().weather} in ${forecast().season}`) + hubHTML();
@@ -3530,7 +3546,7 @@ setInterval(() => {
   if (trial.left <= 0) { const c = twGame.chase(); if (c && !c.over) twGame.endChase('time'); trial.done = true; twBox.classList.remove('chase'); twGame.street(true); sirenOn(null); openTown('demoend'); chime([523, 659, 784]); setTimeout(() => { if (trial?.done) twGame.stop(); }, 900); }
 }, 250);
 function demoEnd() {
-  const b = trial.f.best; return `<h2 class="h2 !text-[32px]">That’s your 5 minutes</h2>${b ? `<div class="mt-4">${starRow(b.star, 'big')}</div><p class="mt-2 text-lg">Your best run was ${clock(b.t)}.</p>` : ''}<p class="mt-3 max-w-[48ch] text-lg text-mute">${S.plan ? 'Your own Rev City is waiting, with your car and your coins.' : 'In Rev, you study in this city. Finish a focus round and the chase is your break. It’s all in the Free plan.'}</p><div class="mt-6 flex flex-wrap gap-2">${S.plan ? '<a class="btn btn-p" href="#town">Open my Rev City</a>' : '<button class="btn btn-p" data-act="start">Start free</button>'}<button class="btn btn-s" data-tw="demoagain">Play again</button><button class="btn btn-s" data-tw="demoquit">Close</button></div>`;
+  const b = trial.f.best; return `<h2 class="h2 !text-[32px]">That’s your 5 minutes</h2>${b ? `<div class="mt-4">${starRow(b.star, 'big')}</div><p class="mt-2 text-lg">Your best run was ${clock(b.t)}.</p>` : ''}<p class="mt-3 max-w-[48ch] text-lg text-mute">${S.plan ? 'Your own Rev City is waiting, with your car and your Revs.' : 'In Rev, you study in this city. Finish a focus round and the chase is your break. It’s all in the Free plan.'}</p><div class="mt-6 flex flex-wrap gap-2">${S.plan ? '<a class="btn btn-p" href="#town">Open my Rev City</a>' : '<button class="btn btn-p" data-act="start">Start free</button>'}<button class="btn btn-s" data-tw="demoagain">Play again</button><button class="btn btn-s" data-tw="demoquit">Close</button></div>`;
 }
 function demoClick(k) { if (k === 'demoquit') { stopDemo(); $('#demo [data-act=play]').focus({ preventScroll: true }); return true; } if (k === 'demoagain') { const kind = trial.kind; stopDemo(); startDemo(kind); return true; } if (k === 'chase') trial.kind = 'chase'; if (k === 'shut') trial.kind = 'explore'; return false; }
 function stopDemo() {
@@ -5300,8 +5316,7 @@ const ACT = {
   deep(b) { goCheckup(b.dataset.id, true); },
   subject(b) { filter = b.dataset.id; keepFilter = true; location.hash = 'guides'; },
   play(b) { startDemo(b.dataset.id); },
-  plans() { closeDialogs(); const go = () => { const e = $('#plans'); e?.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' }); }; if (!S.plan) { location.hash = 'pricing'; return; } if (location.hash === '#account') { drawApp(true); go(); } else { location.hash = 'account'; setTimeout(go, 60); } },
-  trial(b) { S.tier = b.dataset.id; save(); if (!S.plan) return ACT.start(); refit(); if (location.hash === '#account') drawApp(); else location.hash = 'account'; },
+  plans() { closeDialogs(); location.hash = 'shop'; },
   tier(b) { S.tier = b.dataset.id; save(); refit(); drawApp(); scrollTo({ top: 0, behavior: 'instant' }); $('#appMain h1').focus({ preventScroll: true }); },
   edit(b) { startOnboarding(b.dataset.id); },
   notestest(b) { openGen('notes', b?.dataset?.id); },
@@ -5541,7 +5556,7 @@ function hubHTML() {
   const sec = (t, body) => `<section class="mt-5"><h3 class="mb-2 text-[15px] font-semibold">${t}</h3>${body}</section>`;
   const opt = (list, cur) => list.map(v => `<option value="${v}" ${v === (cur || 'auto') ? 'selected' : ''}>${v === 'auto' ? 'Automatic' : v[0].toUpperCase() + v.slice(1)}</option>`).join('');
   return (busy ? '<p class="mt-3 text-[15px] text-leaf">You’re locked in. Travel opens when the round ends.</p>' : '')
-    + sec('Today in the city', `<div class="tw-card"><p class="font-semibold">${e.name}</p><p class="text-[14px] text-mute">A focus round at ${placeById(e.place).name} earns 10 extra coins today.</p><button class="btn btn-p btn-sm mt-2" data-hub="goevent" ${dis}>Take me there</button></div>`)
+    + sec('Today in the city', `<div class="tw-card"><p class="font-semibold">${e.name}</p><p class="text-[14px] text-mute">A focus round at ${placeById(e.place).name} earns 10 extra Revs today.</p><button class="btn btn-p btn-sm mt-2" data-hub="goevent" ${dis}>Take me there</button></div>`)
     + sec('Study rooms', window.revRoomsHTML ? window.revRoomsHTML() : '')
     + sec('Get around', `<div class="grid grid-cols-2 gap-2">${Object.entries(RIDES).map(([k, r]) => `<button class="tw-o" data-hub="ride" data-v="${k}" aria-pressed="${k === ride}" ${dis}>${r.name}</button>`).join('')}</div><p class="mt-1.5 text-[13px] text-mute">Boats leave from the Marina. Dock to come ashore.</p>`)
     + sec('Metro', `<div class="grid grid-cols-2 gap-2">${METRO.map(([name], i) => `<button class="tw-o" data-hub="metro" data-v="${i}" ${dis}>${name}</button>`).join('')}</div>`)
@@ -5608,9 +5623,9 @@ const AIR = {
   },
   seat() {
     const f = air.pick, s = air.seat, c = s && seatCls(s), fare = c ? fareOf(c) : 0, short = c && S.coins < fare;
-    const row = n => { const k = n < 3 ? 'f' : n < 6 ? 'p' : 'e', l = SEATS[k], half = l.length / 2; return l.map((x, i) => { const id = n + x, no = seatTaken(f.no, id); return `${i === half ? `<b aria-hidden="true">${n}</b>` : ''}<button class="st ${k}" data-air="seat" data-v="${id}" aria-pressed="${id === s}" ${no ? 'disabled' : ''} aria-label="Seat ${id}, ${FARES[k][0]}, ${isWindow(id) ? 'window' : 'aisle side'}${no ? ', taken' : `, ${fareOf(k)} coins`}">${x}</button>`; }).join(''); };
-    airShell('Choose your seat', `${rvNo(f)} to ${CITIES[f.dest].name}, ${f.len} minutes of study`, `<div class="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]"><div class="cab">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `${{ 1: '<p class="cab-k">First, 40 coins</p>', 3: '<p class="cab-k">Premium, 15 coins</p>', 6: `<p class="cab-k">Economy, ${fareOf('e') ? '5 coins' : 'free standby'}</p>` }[n] || ''}<div class="cab-row">${row(n)}</div>`).join('')}</div>
-      <div class="md:sticky md:top-4"><div class="card p-5">${s ? `<p class="text-[40px] font-bold leading-none">${s}</p><p class="mt-1 text-mute">${FARES[c][0]}, ${isWindow(s) ? 'window seat' : 'aisle side'}</p><p class="mt-3 text-[15px]">${{ e: 'One window, with the sky of the day.', p: 'Two windows, and you pick the sky.', f: 'Three windows, and you pick the sky.' }[c]}</p>${c === 'e' ? '' : `<fieldset class="mt-4"><legend class="mb-2 text-[15px] font-semibold">Sky outside</legend><div class="flex flex-wrap gap-2">${Object.entries(VIEWS).map(([k, l]) => `<button class="tw-o" data-air="view" data-v="${k}" aria-pressed="${air.view === k}">${l}</button>`).join('')}</div></fieldset>`}<p class="mt-4 flex items-center justify-between"><span>Fare</span><b>${fare ? coins(fare) : 'Free standby'}</b></p><p class="flex items-center justify-between text-mute"><span>You have</span><span>${coins(S.coins)}</span></p><button class="btn btn-p mt-4 w-full" data-air="buy" ${short ? 'disabled' : ''}>${short ? `You need ${fare - S.coins} more coins` : 'Buy ticket'}</button>` : '<p class="font-semibold">Tap a seat on the plane</p><p class="mt-1 text-mute">Gray seats are taken. You earn a coin for every minute you study.</p>'}</div><button class="au-link mt-2" data-air="back">Back to flights</button></div></div>`);
+    const row = n => { const k = n < 3 ? 'f' : n < 6 ? 'p' : 'e', l = SEATS[k], half = l.length / 2; return l.map((x, i) => { const id = n + x, no = seatTaken(f.no, id); return `${i === half ? `<b aria-hidden="true">${n}</b>` : ''}<button class="st ${k}" data-air="seat" data-v="${id}" aria-pressed="${id === s}" ${no ? 'disabled' : ''} aria-label="Seat ${id}, ${FARES[k][0]}, ${isWindow(id) ? 'window' : 'aisle side'}${no ? ', taken' : `, ${fareOf(k)} Revs`}">${x}</button>`; }).join(''); };
+    airShell('Choose your seat', `${rvNo(f)} to ${CITIES[f.dest].name}, ${f.len} minutes of study`, `<div class="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,300px)]"><div class="cab">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `${{ 1: '<p class="cab-k">First, 40 Revs</p>', 3: '<p class="cab-k">Premium, 15 Revs</p>', 6: `<p class="cab-k">Economy, ${fareOf('e') ? '5 Revs' : 'free standby'}</p>` }[n] || ''}<div class="cab-row">${row(n)}</div>`).join('')}</div>
+      <div class="md:sticky md:top-4"><div class="card p-5">${s ? `<p class="text-[40px] font-bold leading-none">${s}</p><p class="mt-1 text-mute">${FARES[c][0]}, ${isWindow(s) ? 'window seat' : 'aisle side'}</p><p class="mt-3 text-[15px]">${{ e: 'One window, with the sky of the day.', p: 'Two windows, and you pick the sky.', f: 'Three windows, and you pick the sky.' }[c]}</p>${c === 'e' ? '' : `<fieldset class="mt-4"><legend class="mb-2 text-[15px] font-semibold">Sky outside</legend><div class="flex flex-wrap gap-2">${Object.entries(VIEWS).map(([k, l]) => `<button class="tw-o" data-air="view" data-v="${k}" aria-pressed="${air.view === k}">${l}</button>`).join('')}</div></fieldset>`}<p class="mt-4 flex items-center justify-between"><span>Fare</span><b>${fare ? coins(fare) : 'Free standby'}</b></p><p class="flex items-center justify-between text-mute"><span>You have</span><span>${coins(S.coins)}</span></p><button class="btn btn-p mt-4 w-full" data-air="buy" ${short ? 'disabled' : ''}>${short ? `You need ${fare - S.coins} more Revs` : 'Buy ticket'}</button>` : '<p class="font-semibold">Tap a seat on the plane</p><p class="mt-1 text-mute">Gray seats are taken. You earn 1 Rev for every minute you study.</p>'}</div><button class="au-link mt-2" data-air="back">Back to flights</button></div></div>`);
   },
   print() {
     const t = ticket(); airShell('Here’s your ticket', 'Next, drop your bag at check-in.', `<div class="slot" data-slot>${passHTML(t)}</div><div class="flex flex-wrap justify-center gap-3" data-after>${toDesk('Walk to check-in', 'walkdesk')}<button class="btn btn-s" data-air="desk">Check in here</button></div>`);
@@ -5850,7 +5865,7 @@ function passSaved() {
   setTimeout(() => { if ($('#dlgLogin').open && authMode !== 'newpass') return; sessionStorage.removeItem('rev-pass'); authNote('Password saved', 'Use it the next time you log in. Other devices were logged out.'); }, 400);
 }
 const FORMS = {
-  signup: () => ['Save your progress', 'One account keeps your coins, minutes and city on every device, and opens study rooms.', `${field('First name or nickname', 'name', 'maxlength="24" required autocomplete="nickname"', 'Friends in your private rooms see this.')}${field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`)}${passField('Password', true)}${AGE}`, 'Create account'],
+  signup: () => ['Save your progress', 'One account keeps your Revs, minutes and city on every device, and opens study rooms.', `${field('First name or nickname', 'name', 'maxlength="24" required autocomplete="nickname"', 'Friends in your private rooms see this.')}${field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`)}${passField('Password', true)}${AGE}`, 'Create account'],
   login: () => ['Welcome back', '', `${field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`)}${passField('Password')}`, 'Log in', '<button type="button" class="au-link" data-acc="forgot">Forgot your password?</button>'],
   forgot: () => ['Reset your password', 'Enter your email and we’ll send you a link to pick a new one.', field('Email', 'email', `type="email" required autocomplete="email" value="${esc(authEmail)}"`), 'Send the link', '<button type="button" class="au-link" data-acc="login">Back to log in</button>'],
   newpass: () => ['Pick a new password', `For ${esc(ACC.email)}.`, passField('New password', true), 'Save password'],
@@ -5921,7 +5936,7 @@ function paintAcct() {
   $$('[data-acct]').forEach(el => {
     const side = el.dataset.acct === 'side';
     el.innerHTML = ACC ? `<a class="au-who ${side ? '' : 'max-w-[46vw]'}" href="#account" aria-label="Your account, ${esc(ACC.name)}"><span class="au-face" aria-hidden="true">${esc([...ACC.name][0].toUpperCase())}</span><span>${esc(ACC.name)}</span></a>`
-      : side ? '<p class="mb-3 px-1 text-[14px] text-mute">Sign up to keep your coins and minutes on every device.</p><div class="grid gap-2"><button class="btn btn-p btn-sm w-full" data-acc="signup">Sign up</button><button class="btn btn-s btn-sm w-full" data-acc="login">Log in</button></div>'
+      : side ? '<p class="mb-3 px-1 text-[14px] text-mute">Sign up to keep your Revs and minutes on every device.</p><div class="grid gap-2"><button class="btn btn-p btn-sm w-full" data-acc="signup">Sign up</button><button class="btn btn-s btn-sm w-full" data-acc="login">Log in</button></div>'
       : '<button class="btn btn-s btn-sm" data-acc="login">Log in</button><button class="btn btn-p btn-sm" data-acc="signup">Sign up</button>';
   });
 }
@@ -6124,7 +6139,7 @@ function show(v) { ['landing', 'onboarding', 'checkup', 'builder', 'app'].forEac
 /* The front page is the bare address; #town is the city. Sign-in links come back with tokens in the hash, so leave it as it is. */
 function route() {
   const h = location.hash;
-  const next = h === '#account' ? 'account' : !h || h === '#home' || /access_token=|^#error/.test(h) ? 'landing' : 'town';
+  const next = h === '#account' ? 'account' : h === '#shop' ? 'shop' : !h || h === '#home' || /access_token=|^#error/.test(h) ? 'landing' : 'town';
   closeDialogs(); confirmErase = false; stopTown(); page = next;
   if (next !== 'landing') { show('app'); return drawApp(true); }
   show('landing'); paintAcct(); scrollTo({ top: 0, behavior: 'instant' }); $('#view-landing h1').focus({ preventScroll: true });
@@ -6135,11 +6150,35 @@ addEventListener('resize', onScroll);
 addEventListener('hashchange', route);
 
 PAGES.town = () => bedNote() + `<header class="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-2"><div><h1 class="h1 !text-[clamp(28px,3.4vw,40px)]" tabindex="-1">Rev it. Study smarter, not harder.</h1><p class="mt-1 text-mute">Get to a spot in Rev City, sit down and set your study and break times.</p></div><p class="flex items-center gap-4 text-[15px] text-mute"><span>${streakLine()}</span><span class="flex items-center gap-1.5">${coinIcon}<span data-coins>${S.coins}</span></span></p></header><section id="cityGuide" class="card mb-5 flex flex-wrap items-center gap-x-8 gap-y-4 p-5"></section><div class="tw-grid"><div class="tw-side"><section id="timerCard" class="card p-5" aria-label="Pomodoro timer"></section></div><div id="townSlot"></div></div>`;
+/* ---------- The Shop: spend Revs, try Plus, see what Revs will cost ---------- */
+const HUES = { '#F4F7F1': 'White', '#15181B': 'Black', '#16191B': 'Black', '#17130F': 'Black', '#1B1F1C': 'Black', '#20262D': 'Charcoal', '#7EE000': 'Lime', '#C6FF00': 'Volt', '#FF3B1D': 'Red', '#E10600': 'Race red', '#FF5A36': 'Coral', '#2467FF': 'Blue', '#2F8CFF': 'Sky blue', '#5B7CFF': 'Blue', '#0B1E6D': 'Midnight', '#14243F': 'Navy', '#7C3AED': 'Purple', '#9A63F5': 'Violet', '#B14DFF': 'Purple', '#FFB400': 'Amber', '#F0A500': 'Gold', '#FFD24A': 'Yellow', '#D9A021': 'Bronze', '#B87333': 'Copper', '#FF5FA8': 'Pink', '#7A0F2B': 'Wine', '#00D1C1': 'Aqua', '#0FB5A0': 'Teal', '#FF7A00': 'Sunset', '#8A8F98': 'Gunmetal', '#2F6B3A': 'Forest', '#FFFFFF': 'White' };
+const SHELVES = [['car', 'paint', 'Paint'], ['car', 'finish', 'Finishes'], ['car', 'wing', 'Wings'], ['car', 'stripes', 'Stripes'], ['car', 'rims', 'Rims'], ['car', 'glow', 'Underglow'], ['me', 'top', 'Tops'], ['me', 'legs', 'Bottoms'], ['me', 'shoes', 'Shoes'], ['me', 'hair', 'Hair and scarf colors'], ['me', 'extras', 'Extras']];
+const PACKS = [[500, '$1.99'], [1400, '$4.99'], [3200, '$9.99'], [7000, '$19.99']];
+const itemName = (k, v) => v[0] === '#' ? HUES[v] || 'Color' : v;
+const inUse = (who, k, v) => { const w = wear(who)[k]; return Array.isArray(w) ? w.includes(v) : w === v; };
+function shopItem(who, k, v) {
+  const c = PRICE[k][v], has = owns(k, v), on = has && inUse(who, k, v), name = itemName(k, v), short = c === 'plus' ? 0 : c - S.coins;
+  const btn = on ? '<button class="btn btn-s btn-sm w-full" disabled>In use</button>' : has ? `<button class="btn btn-s btn-sm w-full" data-act="useitem" data-who="${who}" data-k="${k}" data-v="${v}" aria-label="Use ${name} ${k}">Use</button>`
+    : c === 'plus' ? '<span class="chip !bg-[#24400A] !text-leaf">Plus only</span>' : `<button class="btn btn-p btn-sm w-full" data-act="buyitem" data-who="${who}" data-k="${k}" data-v="${v}" aria-label="Buy ${name} ${k} for ${c} Revs" ${short > 0 ? 'disabled' : ''}>Buy</button>`;
+  return `<li class="card flex flex-col gap-3 p-4">${v[0] === '#' ? `<i class="block h-14 rounded-xl ring-1 ring-white/15" style="background:${v}" aria-hidden="true"></i>` : `<i class="grid h-14 place-items-center rounded-xl bg-[#1A1F1A] text-[15px] font-semibold not-italic text-mute" aria-hidden="true">${name}</i>`}
+    <div class="flex items-center justify-between gap-2"><b class="font-semibold">${name}</b>${c === 'plus' || has ? '' : coins(c)}</div>${btn}</li>`;
+}
+PAGES.shop = () => `<header class="mb-8 flex flex-wrap items-end justify-between gap-4"><div><h1 class="h1" tabindex="-1">Shop</h1><p class="lead mt-2">Study 1 minute, earn 1 Rev. Spend them on your car and your character.</p></div><p class="flex items-center gap-2 text-xl" id="balance">You have ${coins(`<span data-coins>${S.coins}</span>`)}</p></header>
+  <section aria-labelledby="plusT"><h2 class="h3 mb-4" id="plusT">Your plan</h2>${planCards('shop')}</section>
+  <section class="mt-12" aria-labelledby="packT"><h2 class="h3" id="packT">Get more Revs</h2><p class="mb-4 mt-1 text-mute">Buying isn’t switched on yet. These are the planned prices.</p><ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">${PACKS.map(([n, price]) => `<li class="card flex flex-col items-start gap-2 p-5"><span class="text-xl">${coins(n.toLocaleString('en-US'))}</span><b class="wide text-[28px] font-bold">${price}</b><button class="btn btn-s btn-sm w-full" disabled>Coming soon</button></li>`).join('')}</ul></section>
+  ${SHELVES.map(([who, k, title]) => `<section class="mt-10"><h2 class="h3 mb-4">${title}</h2><ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">${Object.keys(PRICE[k]).map(v => shopItem(who, k, v)).join('')}</ul></section>`).join('')}`;
+function fit(who, k, v) { const o = F()[who]; if (k === 'extras') o.extras = [...new Set([...(o.extras || []), v])]; else o[k] = v; refit(); save(); }
+Object.assign(ACT, {
+  useitem(b) { const { who, k, v } = b.dataset; if (!owns(k, v)) return; fit(who, k, v); redraw(); },
+  buyitem(b) { const { who, k, v } = b.dataset, c = costOf(k, v); if (owns(k, v) || !(S.coins >= c)) return; pay(-c); (S.owned ||= {})[k + v] = 1; fit(who, k, v); chime([660, 880]); redraw(); },
+});
+
 PAGES.account = () => pageHead('Account', 'Your sign-in, limits and saved progress.') + `${accountSection()}
       ${limitsSection()}
-      <section class="mt-10"><h2 class="h3">Your data</h2><p class="mb-4 mt-1 max-w-[60ch] text-mute">Rev saves your minutes, coins and city in this browser. With an account the same is saved online, and deleting the account removes it.</p><button class="btn btn-s" data-act="erase">${confirmErase ? 'Tap again to erase everything' : 'Erase my progress'}</button></section>`;
+      <section class="mt-10"><h2 class="h3">Your data</h2><p class="mb-4 mt-1 max-w-[60ch] text-mute">Rev saves your minutes, Revs and city in this browser. With an account the same is saved online, and deleting the account removes it.</p><button class="btn btn-s" data-act="erase">${confirmErase ? 'Tap again to erase everything' : 'Erase my progress'}</button></section>`;
 
 /* ---------- Boot ---------- */
+$('#landPlans').innerHTML = planCards();
 unlockStart(); S.missed = S.missed.filter(id => { try { return questionById(id); } catch (e) { return false; } });
 if (S.focus) Object.assign(S.focus, { job: null, topic: '', task: null });
 /* First visit: five minutes to find a spot */
